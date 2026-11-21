@@ -1,0 +1,2913 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Барахло — купи-продай</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { background: #f5f6f8; color: #222; }
+  a { color: #0a7cff; text-decoration: none; }
+  button { font-family: inherit; }
+
+  /* ---------- Шапка ---------- */
+  header {
+    background: #fff; border-bottom: 1px solid #e5e5e5; padding: 12px 20px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-inner {
+    max-width: 1200px; margin: 0 auto; display: flex; align-items: center;
+    gap: 14px; flex-wrap: wrap;
+  }
+  .logo { font-size: 22px; font-weight: 700; color: #0a7cff; white-space: nowrap; cursor: pointer; }
+  .search-box { flex: 1; min-width: 200px; display: flex; }
+  .search-box input {
+    flex: 1; padding: 10px 14px; border: 1px solid #ccc; border-right: none;
+    border-radius: 8px 0 0 8px; font-size: 15px; outline: none;
+  }
+  .search-box input:focus { border-color: #0a7cff; }
+  .search-box button {
+    padding: 10px 20px; background: #0a7cff; color: #fff; border: none;
+    border-radius: 0 8px 8px 0; cursor: pointer; font-size: 15px;
+  }
+  .search-box button:hover { background: #005fcc; }
+  .btn-post {
+    padding: 10px 18px; background: #00b341; color: #fff; border: none;
+    border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 15px; white-space: nowrap;
+  }
+  .btn-post:hover { background: #009036; }
+  .nav-icons { display: flex; align-items: center; gap: 8px; }
+  .nav-btn {
+    position: relative; padding: 9px 14px; background: #f0f2f5; border: none;
+    border-radius: 8px; cursor: pointer; font-size: 14px; color: #333;
+  }
+  .nav-btn:hover { background: #e4e8ee; }
+  .nav-btn.active { background: #0a7cff; color: #fff; }
+  .badge-count {
+    position: absolute; top: -4px; right: -4px; background: #d33; color: #fff;
+    font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 10px;
+    min-width: 18px; text-align: center;
+  }
+  .user-area { display: flex; align-items: center; gap: 8px; }
+  .user-name { font-size: 14px; font-weight: 600; cursor: pointer; }
+  .user-name:hover { color: #0a7cff; }
+  .btn-logout {
+    padding: 9px 14px; background: #eee; color: #333; border: none;
+    border-radius: 8px; cursor: pointer; font-size: 14px;
+  }
+  .btn-logout:hover { background: #ddd; }
+  .btn-auth {
+    padding: 9px 16px; background: #0a7cff; color: #fff; border: none;
+    border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600;
+  }
+  .btn-auth:hover { background: #005fcc; }
+
+  /* ---------- Категории ---------- */
+  .categories {
+    max-width: 1200px; margin: 18px auto; padding: 0 20px;
+    display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .cat-btn {
+    padding: 8px 16px; background: #fff; border: 1px solid #ddd;
+    border-radius: 20px; cursor: pointer; font-size: 14px; transition: 0.2s;
+  }
+  .cat-btn:hover { border-color: #0a7cff; color: #0a7cff; }
+  .cat-btn.active { background: #0a7cff; color: #fff; border-color: #0a7cff; }
+
+  /* ---------- Контейнер ---------- */
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 20px 40px; }
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .results-info { color: #777; font-size: 14px; }
+  .toolbar-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .sort-select {
+    padding: 8px 12px; border: 1px solid #ccc; border-radius: 8px;
+    background: #fff; font-size: 14px; color: #333; cursor: pointer; outline: none;
+  }
+  .sort-select:hover, .sort-select:focus { border-color: #0a7cff; }
+  .btn-filter {
+    padding: 8px 14px; border: 1px solid #ccc; border-radius: 8px;
+    background: #fff; font-size: 14px; cursor: pointer; color: #333;
+  }
+  .btn-filter:hover { border-color: #0a7cff; color: #0a7cff; }
+  .btn-filter.has-filters { border-color: #0a7cff; color: #0a7cff; background: #f0f7ff; }
+
+  /* ---------- Фильтры ---------- */
+  .filters-panel {
+    display: none; background: #fff; border-radius: 12px; padding: 16px;
+    margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .filters-panel.open { display: block; }
+  .filters-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px; align-items: end;
+  }
+  .filter-field label { display: block; font-size: 12px; color: #666; margin-bottom: 4px; }
+  .filter-field input, .filter-field select {
+    width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px;
+    font-size: 14px; outline: none;
+  }
+  .filter-field input:focus, .filter-field select:focus { border-color: #0a7cff; }
+  .filter-check { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+  .filter-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .filter-actions button {
+    padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600;
+  }
+  .filter-apply { background: #0a7cff; color: #fff; }
+  .filter-apply:hover { background: #005fcc; }
+  .filter-reset { background: #eee; color: #333; }
+  .filter-reset:hover { background: #ddd; }
+
+  /* ---------- Сетка ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .card {
+    background: #fff; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07); transition: 0.2s; cursor: pointer;
+    display: flex; flex-direction: column; position: relative;
+  }
+  .card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); transform: translateY(-2px); }
+  .card.sold { opacity: 0.7; }
+  .card-img {
+    height: 160px; background: #e9edf2; display: flex; align-items: center;
+    justify-content: center; font-size: 48px; color: #b9c2cc; overflow: hidden; position: relative;
+  }
+  .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card-img .sold-tag {
+    position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; background: rgba(0,0,0,0.45);
+    color: #fff; font-weight: 700; font-size: 16px; letter-spacing: 1px;
+  }
+  .card-body { padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .card-price { font-size: 18px; font-weight: 700; color: #111; }
+  .card-title { font-size: 14px; color: #333; line-height: 1.35; flex: 1; }
+  .card-location { font-size: 12px; color: #999; }
+  .card-actions {
+    position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 6px;
+    opacity: 0; transition: 0.2s; z-index: 2;
+  }
+  .card:hover .card-actions { opacity: 1; }
+  .icon-btn {
+    width: 32px; height: 32px; border: none; border-radius: 50%;
+    background: rgba(255,255,255,0.95); font-size: 15px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15); color: #555;
+  }
+  .icon-btn:hover { background: #0a7cff; color: #fff; }
+  .icon-btn.fav-active { color: #d33; }
+  .icon-btn.fav-active:hover { background: #d33; color: #fff; }
+  .icon-btn.delete:hover { background: #d33; color: #fff; }
+
+  .empty { text-align: center; padding: 60px 20px; color: #999; font-size: 16px; }
+
+  /* ---------- Пагинация ---------- */
+  .pagination {
+    display: flex; justify-content: center; align-items: center; gap: 8px;
+    margin-top: 24px; flex-wrap: wrap;
+  }
+  .page-btn {
+    padding: 8px 14px; background: #fff; border: 1px solid #ddd;
+    border-radius: 8px; cursor: pointer; font-size: 14px; color: #333;
+  }
+  .page-btn:hover:not(:disabled) { border-color: #0a7cff; color: #0a7cff; }
+  .page-btn.active { background: #0a7cff; color: #fff; border-color: #0a7cff; }
+  .page-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* ---------- Модальные окна ---------- */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    z-index: 200; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; padding: 24px; width: 100%;
+    max-width: 460px; max-height: 90vh; overflow-y: auto;
+  }
+  .modal.wide { max-width: 700px; }
+  .modal h2 { margin-bottom: 16px; font-size: 20px; }
+  .modal label { display: block; font-size: 13px; color: #555; margin-bottom: 4px; margin-top: 12px; }
+  .modal input[type="text"], .modal input[type="number"], .modal input[type="email"],
+  .modal input[type="password"], .modal select, .modal textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px;
+    font-size: 14px; outline: none; font-family: inherit;
+  }
+  .modal input:focus, .modal select:focus, .modal textarea:focus { border-color: #0a7cff; }
+  .modal textarea { resize: vertical; min-height: 60px; }
+
+  .modal-actions { margin-top: 20px; display: flex; gap: 10px; }
+  .modal-actions button {
+    flex: 1; padding: 11px; border: none; border-radius: 8px;
+    font-size: 15px; cursor: pointer; font-weight: 600;
+  }
+  .btn-save { background: #0a7cff; color: #fff; }
+  .btn-save:hover { background: #005fcc; }
+  .btn-cancel { background: #eee; color: #333; }
+  .btn-cancel:hover { background: #ddd; }
+  .btn-edit { background: #0a7cff; color: #fff; }
+  .btn-edit:hover { background: #005fcc; }
+  .btn-danger { background: #d33; color: #fff; }
+  .btn-danger:hover { background: #b02a2a; }
+
+  /* ---------- Фото ---------- */
+  .photo-upload { margin-top: 6px; }
+  .photo-drop {
+    border: 2px dashed #ccc; border-radius: 10px; padding: 18px; text-align: center;
+    cursor: pointer; transition: 0.2s; color: #888; font-size: 14px; background: #fafbfc;
+  }
+  .photo-drop:hover, .photo-drop.dragover { border-color: #0a7cff; background: #f0f7ff; color: #0a7cff; }
+  .photo-drop input[type="file"] { display: none; }
+  .photo-preview { display: none; margin-top: 10px; position: relative; border-radius: 10px; overflow: hidden; background: #eee; }
+  .photo-preview.visible { display: block; }
+  .photo-preview img { width: 100%; max-height: 220px; object-fit: cover; display: block; }
+  .photo-remove {
+    position: absolute; top: 6px; right: 6px; width: 30px; height: 30px;
+    border: none; border-radius: 50%; background: rgba(0,0,0,0.6); color: #fff;
+    font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .photo-remove:hover { background: #d33; }
+  .photo-hint { font-size: 12px; color: #999; margin-top: 6px; }
+
+  /* ---------- Auth ---------- */
+  .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .auth-tab {
+    flex: 1; padding: 10px; border: 1px solid #ddd; background: #f7f8fa;
+    border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; color: #555;
+  }
+  .auth-tab.active { background: #0a7cff; color: #fff; border-color: #0a7cff; }
+  .auth-error { color: #d33; font-size: 13px; margin-top: 10px; min-height: 18px; }
+  .auth-hint { font-size: 12px; color: #999; margin-top: 8px; }
+  .code-inputs { display: flex; gap: 8px; justify-content: center; margin: 16px 0; }
+  .code-inputs input {
+    width: 48px; height: 56px; text-align: center; font-size: 24px; font-weight: 700;
+    border: 1px solid #ccc; border-radius: 10px; outline: none;
+  }
+  .code-inputs input:focus { border-color: #0a7cff; box-shadow: 0 0 0 3px rgba(10,124,255,0.15); }
+  .secret-box {
+    background: #f7f8fa; padding: 10px 12px; border-radius: 8px;
+    font-family: monospace; font-size: 14px; letter-spacing: 1px;
+    word-break: break-all; text-align: center; margin: 10px 0; border: 1px dashed #ccc;
+  }
+  .badge-2fa {
+    display: inline-block; font-size: 11px; padding: 2px 8px;
+    background: #e6f4ea; color: #00a341; border-radius: 10px; margin-left: 6px;
+    font-weight: 600; vertical-align: middle;
+  }
+  .badge-2fa.off { background: #fdeaea; color: #d33; }
+
+  /* ---------- Чат ---------- */
+  .chat-wrap { display: flex; flex-direction: column; height: 420px; }
+  .chat-messages {
+    flex: 1; overflow-y: auto; padding: 8px; background: #f7f8fa;
+    border-radius: 10px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .msg {
+    max-width: 75%; padding: 8px 12px; border-radius: 12px;
+    font-size: 14px; line-height: 1.35; word-wrap: break-word;
+  }
+  .msg.me { background: #0a7cff; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .msg.them { background: #fff; color: #222; align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid #eee; }
+  .msg-time { font-size: 11px; opacity: 0.7; margin-top: 3px; }
+  .chat-input-row { display: flex; gap: 8px; margin-top: 10px; }
+  .chat-input-row input {
+    flex: 1; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px;
+    font-size: 14px; outline: none;
+  }
+  .chat-input-row input:focus { border-color: #0a7cff; }
+  .chat-input-row button {
+    padding: 10px 18px; background: #0a7cff; color: #fff; border: none;
+    border-radius: 8px; cursor: pointer; font-weight: 600;
+  }
+  .chat-input-row button:hover { background: #005fcc; }
+
+  /* ---------- Профиль ---------- */
+  .profile-tabs {
+    display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .profile-tab {
+    padding: 9px 16px; background: #fff; border: 1px solid #ddd;
+    border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; color: #555;
+  }
+  .profile-tab.active { background: #0a7cff; color: #fff; border-color: #0a7cff; }
+  .profile-list { display: flex; flex-direction: column; gap: 10px; }
+  .profile-item {
+    background: #fff; border-radius: 10px; padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .profile-item img, .profile-item .thumb {
+    width: 56px; height: 56px; border-radius: 8px; object-fit: cover;
+    background: #e9edf2; display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+  }
+  .profile-item-main { flex: 1; min-width: 0; }
+  .profile-item-title { font-size: 14px; font-weight: 600; color: #222; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .profile-item-sub { font-size: 12px; color: #888; margin-top: 2px; }
+  .profile-item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .mini-btn {
+    padding: 6px 10px; border: none; border-radius: 6px; font-size: 12px;
+    cursor: pointer; font-weight: 600;
+  }
+  .mini-btn.edit { background: #e8f1ff; color: #0a7cff; }
+  .mini-btn.edit:hover { background: #0a7cff; color: #fff; }
+  .mini-btn.del { background: #fdeaea; color: #d33; }
+  .mini-btn.del:hover { background: #d33; color: #fff; }
+  .mini-btn.mark { background: #e6f4ea; color: #00a341; }
+  .mini-btn.mark:hover { background: #00a341; color: #fff; }
+  .mini-btn.open { background: #f0f2f5; color: #333; }
+  .mini-btn.open:hover { background: #ddd; }
+
+  .settings-row { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid #eee; }
+  .settings-row h3 { font-size: 15px; margin-bottom: 8px; }
+  .settings-row p { font-size: 13px; color: #777; margin-bottom: 10px; }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #222; color: #fff; padding: 12px 24px; border-radius: 10px;
+    font-size: 14px; opacity: 0; transition: 0.3s; z-index: 300;
+    pointer-events: none; max-width: 90vw; text-align: center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  @media (max-width: 700px) {
+    .header-inner { gap: 10px; }
+    .btn-post { width: 100%; }
+    .search-box { order: 3; flex-basis: 100%; }
+    .nav-icons { margin-left: auto; }
+    .user-area { flex-basis: 100%; justify-content: flex-end; }
+    .card-actions { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo" onclick="goHome()">📦 Барахло</div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Что ищете?">
+      <button onclick="applySearch()">Найти</button>
+    </div>
+    <button class="btn-post" onclick="requireAuth(() => openAdModal())">+ Разместить</button>
+    <div class="nav-icons" id="navIcons"></div>
+    <div class="user-area" id="userArea"></div>
+  </div>
+</header>
+
+<div class="categories" id="categories"></div>
+
+<div class="container" id="mainView">
+  <div class="toolbar">
+    <div class="results-info" id="resultsInfo"></div>
+    <div class="toolbar-right">
+      <button class="btn-filter" id="btnFilter" onclick="toggleFilters()">⚙️ Фильтры</button>
+      <select class="sort-select" id="sortSelect" onchange="setSort(this.value)">
+        <option value="new">Сначала новые</option>
+        <option value="old">Сначала старые</option>
+        <option value="priceAsc">Цена: по возрастанию</option>
+        <option value="priceDesc">Цена: по убыванию</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="filters-panel" id="filtersPanel">
+    <div class="filters-grid">
+      <div class="filter-field">
+        <label>Цена от, ₽</label>
+        <input type="number" id="fPriceMin" min="0" placeholder="0">
+      </div>
+      <div class="filter-field">
+        <label>Цена до, ₽</label>
+        <input type="number" id="fPriceMax" min="0" placeholder="1000000">
+      </div>
+      <div class="filter-field">
+        <label>Город</label>
+        <input type="text" id="fCity" placeholder="Любой">
+      </div>
+      <div class="filter-field">
+        <label>&nbsp;</label>
+        <label class="filter-check"><input type="checkbox" id="fOnlyPhoto"> Только с фото</label>
+      </div>
+    </div>
+    <div class="filter-actions">
+      <button class="filter-apply" onclick="applyFilters()">Применить</button>
+      <button class="filter-reset" onclick="resetFilters()">Сбросить</button>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="pagination" id="pagination"></div>
+</div>
+
+<!-- Заглушка для других разделов -->
+<div class="container" id="altView" style="display:none"></div>
+
+<!-- Модалки -->
+<div class="modal-overlay" id="authOverlay"><div class="modal" id="authModal"></div></div>
+<div class="modal-overlay" id="adOverlay"><div class="modal" id="adModal"></div></div>
+<div class="modal-overlay" id="viewOverlay"><div class="modal wide" id="viewModal"></div></div>
+<div class="modal-overlay" id="chatOverlay"><div class="modal" id="chatModal"></div></div>
+<div class="modal-overlay" id="profileOverlay"><div class="modal wide" id="profileModal"></div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   1. КОНСТАНТЫ И УТИЛИТЫ
+   ===================================================================== */
+const KEYS = {
+  ads: 'barahlo_ads_v3',
+  seed: 'barahlo_seeded_v3',
+  sort: 'barahlo_sort_v1',
+  users: 'barahlo_users_v1',
+  session: 'barahlo_session_v1',
+  favs: 'barahlo_favs_v1',
+  chats: 'barahlo_chats_v1'
+};
+const MAX_IMG = 800, JPEG_Q = 0.75, MAX_FILE_MB = 10, CODE_LEN = 6;
+const TOTP_PERIOD = 30, TOTP_WINDOW = 1;
+const PER_PAGE = 8;
+
+const categories = ['Все','Электроника','Транспорт','Недвижимость','Дом и сад','Одежда','Хобби','Детское','Животные','Работа'];
+const emojiByCat = {
+  'Электроника':'📱','Транспорт':'🚗','Недвижимость':'🏠','Дом и сад':'🪴',
+  'Одежда':'👕','Хобби':'🎸','Детское':'🧸','Животные':'🐾','Работа':'💼'
+};
+
+function lsGet(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { console.warn(e); return false; } }
+function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function formatPrice(p) { return Number(p).toLocaleString('ru-RU') + ' ₽'; }
+function fmtTime(ts) {
+  const d = new Date(ts);
+  return d.toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+}
+
+/* =====================================================================
+   2. «ХЕШ» ПАРОЛЯ + TOTP (демо)
+   ===================================================================== */
+async function hashPassword(password, salt) {
+  const data = new TextEncoder().encode(salt + '::' + password);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+function genSalt() {
+  const a = new Uint8Array(16); crypto.getRandomValues(a);
+  return Array.from(a).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+function generateSecret() {
+  const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const a = new Uint8Array(32); crypto.getRandomValues(a);
+  return Array.from(a).map(b => alpha[b % 32]).join('');
+}
+async function totpCode(secret, counter) {
+  const data = new TextEncoder().encode(secret + ':' + counter);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  const b = new Uint8Array(buf);
+  const num = ((b[0] & 0x7f) << 24) | (b[1] << 16) | (b[2] << 8) | b[3];
+  return String(num % 1000000).padStart(6, '0');
+}
+function currentCounter() { return Math.floor(Date.now() / 1000 / TOTP_PERIOD); }
+async function verifyTotp(secret, input) {
+  const c = String(input).replace(/\D/g,'');
+  if (c.length !== CODE_LEN) return false;
+  const now = currentCounter();
+  for (let d = -TOTP_WINDOW; d <= TOTP_WINDOW; d++) {
+    if (await totpCode(secret, now + d) === c) return true;
+  }
+  return false;
+}
+
+/* =====================================================================
+   3. ПОЛЬЗОВАТЕЛИ / СЕССИЯ
+   ===================================================================== */
+function loadUsers() { return lsGet(KEYS.users, []); }
+function saveUsers(l) { return lsSet(KEYS.users, l); }
+function findUser(login) {
+  const l = String(login).trim().toLowerCase();
+  return loadUsers().find(u => u.login === l || u.email === l);
+}
+function getSession() { return lsGet(KEYS.session, null); }
+function setSession(s) { lsSet(KEYS.session, s); }
+function clearSession() { localStorage.removeItem(KEYS.session); }
+function currentUser() {
+  const s = getSession();
+  if (!s) return null;
+  return loadUsers().find(x => x.id === s.userId) || null;
+}
+function requireAuth(cb) {
+  if (currentUser()) cb();
+  else { openAuth('login'); showToast('Сначала войдите'); }
+}
+
+/* =====================================================================
+   4. ОБЪЯВЛЕНИЯ / ИЗБРАННОЕ / ЧАТЫ
+   ===================================================================== */
+const seedAds = [
+  { id:1, title:'iPhone 13 128GB, идеальное состояние', price:45000, cat:'Электроника', city:'Москва', desc:'Куплен год назад, батарея 92%.', photo:null, ownerId:null, status:'active', createdAt:Date.now()-86400000*2 },
+  { id:2, title:'Диван-кровать угловой, серый', price:18000, cat:'Дом и сад', city:'Санкт-Петербург', desc:'Раскладывается, ящик для белья.', photo:null, ownerId:null, status:'active', createdAt:Date.now()-86400000*5 },
+  { id:3, title:'Велосипед Trek Marlin 5', price:32000, cat:'Транспорт', city:'Казань', desc:'Размер M, ТО пройдено.', photo:null, ownerId:null, status:'active', createdAt:Date.now()-86400000*3 },
+  { id:4, title:'Ноутбук ASUS VivoBook 15', price:38000, cat:'Электроника', city:'Новосибирск', desc:'Ryzen 5, 16GB, 512GB SSD.', photo:null, ownerId:null, status:'active', createdAt:Date.now()-86400000*1 },
+  { id:5, title:'Куртка зимняя мужская, L', price:4500, cat:'Одежда', city:'Екатеринбург', desc:'Носилась один сезон.', photo:null, ownerId:null, status:'active', createdAt:Date.now()-86400000*7 },
+  { id:6, title:'Синтезатор Yamaha PSR-E373', price:21000, cat:'Хобби', city:'Москва', desc:'61 клавиша, стойка, педаль.', photo:null, ownerId:null, status:'active', createdAt:Date.now()-86400000*4 },
+  { id:7, title:'1-комнатная квартира, 38 м²', price:6500000, cat:'Недвижимость', city:'Москва', desc:'5 минут до метро.', photo:null, ownerId:null, status:'active', createdAt:Date.now()-86400000*6 },
+  { id:8, title:'PlayStation 5 + 2 геймпада', price:52000, cat:'Электроника', city:'Санкт-Петербург', desc:'Дисковая версия.', photo:null, ownerId:null, status:'active', createdAt:Date.now()-86400000*8 },
+  { id:9, title:'Коляска детская, 2 в 1', price:12000, cat:'Детское', city:'Москва', desc:'Люлька + прогулочный блок.', photo:null, ownerId:null, status:'active', createdAt:Date.now()-86400000*9 },
+  { id:10, title:'Котята мейн-кун, документы', price:25000, cat:'Животные', city:'Казань', desc:'Привиты, 2 месяца.', photo:null, ownerId:null, status:'active', createdAt:Date.now()-86400000*10 }
+];
+
+function loadAds() {
+  let list = lsGet(KEYS.ads, null);
+  if (!Array.isArray(list)) {
+    if (!localStorage.getItem(KEYS.seed)) {
+      localStorage.setItem(KEYS.seed, '1');
+      lsSet(KEYS.ads, seedAds);
+      return [...seedAds];
+    }
+    return [];
+  }
+  return list;
+}
+function saveAds(l) {
+  if (!lsSet(KEYS.ads, l)) { showToast('⚠️ Нет места в хранилище'); return false; }
+  return true;
+}
+function loadFavs() { return lsGet(KEYS.favs, []); }
+function saveFavs(l) { lsSet(KEYS.favs, l); }
+function isFav(id) { return loadFavs().includes(id); }
+function toggleFav(id) {
+  const f = loadFavs();
+  const i = f.indexOf(id);
+  if (i >= 0) f.splice(i, 1); else f.push(id);
+  saveFavs(f);
+  renderNav();
+  if (view === 'home') render();
+  if (view === 'favs') renderFavsView();
+}
+
+function loadChats() { return lsGet(KEYS.chats, {}); }
+function saveChats(c) { lsSet(KEYS.chats, c); }
+function chatKey(adId, u1, u2) { return adId + '::' + [u1, u2].sort().join('::'); }
+function getChat(adId, a, b) { return loadChats()[chatKey(adId, a, b)] || []; }
+function addMsg(adId, from, to, text) {
+  const chats = loadChats();
+  const k = chatKey(adId, from, to);
+  if (!chats[k]) chats[k] = [];
+  chats[k].push({ from, text, ts: Date.now(), read: false });
+  saveChats(chats);
+}
+function markChatRead(adId, me, other) {
+  const chats = loadChats();
+  const k = chatKey(adId, me, other);
+  if (!chats[k]) return;
+  chats[k].forEach(m => { if (m.from !== me) m.read = true; });
+  saveChats(chats);
+  renderNav();
+}
+function unreadCount(me) {
+  if (!me) return 0;
+  let n = 0;
+  const chats = loadChats();
+  for (const k in chats) {
+    chats[k].forEach(m => {
+      if (m.from !== me.id && !m.read) n++;
+    });
+  }
+  return n;
+}
+
+/* =====================================================================
+   5. СОСТОЯНИЕ
+   ===================================================================== */
+let ads = loadAds();
+let activeCat = 'Все';
+let searchQuery = '';
+let currentSort = localStorage.getItem(KEYS.sort) || 'new';
+let page = 1;
+let filters = { priceMin:null, priceMax:null, city:'', onlyPhoto:false };
+let nextId = ads.reduce((m,a)=>Math.max(m,a.id),0) + 1;
+let currentPhotoData = null;
+let editingId = null;
+let view = 'home'; // home | favs | profile | chat
+
+/* =====================================================================
+   6. UI: NAV / USER
+   ===================================================================== */
+function renderNav() {
+  const me = currentUser();
+  const box = document.getElementById('navIcons');
+  if (!me) { box.innerHTML = ''; return; }
+  const unread = unreadCount(me);
+  box.innerHTML = `
+    <button class="nav-btn ${view==='favs'?'active':''}" onclick="goFavs()">❤️ Избранное</button>
+    <button class="nav-btn ${view==='profile'?'active':''}" onclick="goProfile()">
+      👤 Профиль
+    </button>
+    ${unread ? `<button class="nav-btn" onclick="goChats()">💬 Сообщения<span class="badge-count">${unread}</span></button>` : ''}
+  `;
+}
+function renderUserArea() {
+  const box = document.getElementById('userArea');
+  const u = currentUser();
+  if (u) {
+    const b = u.twoFA ? '<span class="badge-2fa">2FA</span>' : '<span class="badge-2fa off">без 2FA</span>';
+    box.innerHTML = `
+      <span class="user-name" onclick="goProfile()">👤 ${escapeHtml(u.name)}${b}</span>
+      <button class="btn-logout" onclick="logout()">Выйти</button>
+    `;
+  } else {
+    box.innerHTML = `<button class="btn-auth" onclick="openAuth('login')">Войти</button>`;
+  }
+}
+function logout() {
+  clearSession(); view = 'home';
+  renderNav(); renderUserArea(); render(); showToast('Вы вышли');
+}
+function goHome() {
+  view = 'home';
+  document.getElementById('mainView').style.display = '';
+  document.getElementById('altView').style.display = 'none';
+  renderNav(); render();
+}
+function goFavs() {
+  view = 'favs';
+  document.getElementById('mainView').style.display = 'none';
+  document.getElementById('altView').style.display = '';
+  renderNav(); renderFavsView();
+}
+function goProfile() {
+  if (!currentUser()) { openAuth('login'); return; }
+  view = 'profile';
+  renderNav(); renderProfileModal();
+}
+function goChats() {
+  view = 'chat';
+  renderNav(); openChatsList();
+}
+
+/* =====================================================================
+   7. РЕНДЕР КАТЕГОРИЙ / КАРТОЧЕК / ПАГИНАЦИИ
+   ===================================================================== */
+function renderCategories() {
+  document.getElementById('categories').innerHTML = categories.map(c =>
+    `<button class="cat-btn ${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</button>`
+  ).join('');
+}
+function setCat(c) { activeCat = c; page = 1; renderCategories(); render(); }
+function setSort(v) { currentSort = v; localStorage.setItem(KEYS.sort, v); render(); }
+
+function toggleFilters() {
+  const p = document.getElementById('filtersPanel');
+  p.classList.toggle('open');
+  const hasFilters = !!(filters.priceMin || filters.priceMax || filters.city || filters.onlyPhoto);
+  document.getElementById('btnFilter').classList.toggle('has-filters', hasFilters);
+}
+function applyFilters() {
+  filters = {
+    priceMin: parseInt(document.getElementById('fPriceMin').value) || null,
+    priceMax: parseInt(document.getElementById('fPriceMax').value) || null,
+    city: document.getElementById('fCity').value.trim().toLowerCase(),
+    onlyPhoto: document.getElementById('fOnlyPhoto').checked
+  };
+  page = 1;
+  render();
+  showToast('Фильтры применены');
+}
+function resetFilters() {
+  filters = { priceMin:null, priceMax:null, city:'', onlyPhoto:false };
+  document.getElementById('fPriceMin').value = '';
+  document.getElementById('fPriceMax').value = '';
+  document.getElementById('fCity').value = '';
+  document.getElementById('fOnlyPhoto').checked = false;
+  page = 1;
+  render();
+}
+
+function sortAds(list) {
+  const a = [...list];
+  switch (currentSort) {
+    case 'old': return a.sort((x,y)=>x.id-y.id);
+    case 'priceAsc': return a.sort((x,y)=>x.price-y.price);
+    case 'priceDesc': return a.sort((x,y)=>y.price-x.price);
+    default: return a.sort((x,y)=>(y.createdAt||y.id)-(x.createdAt||x.id));
+  }
+}
+
+function getFilteredAds() {
+  const q = searchQuery.toLowerCase().trim();
+  return ads.filter(a => {
+    if (a.status !== 'active') return false;
+    if (activeCat !== 'Все' && a.cat !== activeCat) return false;
+    if (q && !(a.title.toLowerCase().includes(q) || (a.desc||'').toLowerCase().includes(q) || a.city.toLowerCase().includes(q))) return false;
+    if (filters.priceMin != null && a.price < filters.priceMin) return false;
+    if (filters.priceMax != null && a.price > filters.priceMax) return false;
+    if (filters.city && !a.city.toLowerCase().includes(filters.city)) return false;
+    if (filters.onlyPhoto && !a.photo) return false;
+    return true;
+  });
+}
+
+function render() {
+  if (view !== 'home') return;
+  const grid = document.getElementById('grid');
+  const filtered = sortAds(getFilteredAds());
+  const total = filtered.length;
+  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+  if (page > pages) page = pages;
+  const slice = filtered.slice((page-1)*PER_PAGE, page*PER_PAGE);
+
+  document.getElementById('resultsInfo').textContent =
+    total ? `Найдено: ${total} · Страница ${page} из ${pages}` : '';
+
+  const hasFilters = !!(filters.priceMin || filters.priceMax || filters.city || filters.onlyPhoto);
+  document.getElementById('btnFilter').classList.toggle('has-filters', hasFilters);
+
+  if (!slice.length) {
+    grid.innerHTML = `<div class="empty">😕 Ничего не найдено.<br>Попробуйте изменить запрос, категорию или фильтры.</div>`;
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+
+  const me = currentUser();
+  grid.innerHTML = slice.map(a => {
+    const media = a.photo
+      ? `<img src="${a.photo}" alt="" loading="lazy">`
+      : (emojiByCat[a.cat] || '📦');
+    const fav = isFav(a.id);
+    const mine = me && a.ownerId === me.id;
+    const soldOverlay = a.status === 'sold' ? '<div class="sold-tag">ПРОДАНО</div>' : '';
+    const editBtn = mine ? `<button class="icon-btn" title="Редактировать" onclick="event.stopPropagation(); openAdModal(${a.id})">✎</button>` : '';
+    const delBtn = mine ? `<button class="icon-btn delete" title="Удалить" onclick="event.stopPropagation(); removeAd(${a.id})">✕</button>` : '';
+    return `
+      <div class="card ${a.status==='sold'?'sold':''}" onclick="openViewAd(${a.id})">
+        <div class="card-actions">
+          <button class="icon-btn ${fav?'fav-active':''}" title="В избранное" onclick="event.stopPropagation(); toggleFav(${a.id})">${fav?'❤️':'🤍'}</button>
+          ${editBtn}${delBtn}
+        </div>
+        <div class="card-img">${media}${soldOverlay}</div>
+        <div class="card-body">
+          <div class="card-price">${formatPrice(a.price)}</div>
+          <div class="card-title">${escapeHtml(a.title)}</div>
+          <div class="card-location">${escapeHtml(a.city)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Пагинация
+  const pag = document.getElementById('pagination');
+  if (pages <= 1) { pag.innerHTML = ''; return; }
+  let html = `<button class="page-btn" ${page===1?'disabled':''} onclick="setPage(${page-1})">← Назад</button>`;
+  for (let i = 1; i <= pages; i++) {
+    if (i === 1 || i === pages || Math.abs(i - page) <= 1) {
+      html += `<button class="page-btn ${i===page?'active':''}" onclick="setPage(${i})">${i}</button>`;
+    } else if (Math.abs(i - page) === 2) {
+      html += `<span style="color:#999">…</span>`;
+    }
+  }
+  html += `<button class="page-btn" ${page===pages?'disabled':''} onclick="setPage(${page+1})">Вперёд →</button>`;
+  pag.innerHTML = html;
+}
+function setPage(p) { page = p; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+function applySearch() { searchQuery = document.getElementById('searchInput').value; page = 1; render(); }
+document.getElementById('searchInput').addEventListener('keydown', e => { if (e.key==='Enter') applySearch(); });
+
+/* =====================================================================
+   8. ИЗБРАННОЕ
+   ===================================================================== */
+function renderFavsView() {
+  const box = document.getElementById('altView');
+  const me = currentUser();
+  if (!me) {
+    box.innerHTML = `<div class="empty">Войдите, чтобы видеть избранное.<br><br><button class="btn-auth" onclick="openAuth('login')">Войти</button></div>`;
+    return;
+  }
+  const favIds = loadFavs();
+  const items = ads.filter(a => favIds.includes(a.id));
+  if (!items.length) {
+    box.innerHTML = `<h2 style="margin-bottom:16px">❤️ Избранное</h2><div class="empty">Пока пусто. Нажмите сердечко на объявлении, чтобы сохранить его.</div>`;
+    return;
+  }
+  box.innerHTML = `
+    <h2 style="margin-bottom:16px">❤️ Избранное (${items.length})</h2>
+    <div class="grid">${items.map(a => `
+      <div class="card" onclick="openViewAd(${a.id})">
+        <div class="card-actions">
+          <button class="icon-btn fav-active" onclick="event.stopPropagation(); toggleFav(${a.id})">❤️</button>
+        </div>
+        <div class="card-img">${a.photo?`<img src="${a.photo}" alt="">`:(emojiByCat[a.cat]||'📦')}</div>
+        <div class="card-body">
+          <div class="card-price">${formatPrice(a.price)}</div>
+          <div class="card-title">${escapeHtml(a.title)}</div>
+          <div class="card-location">${escapeHtml(a.city)}</div>
+        </div>
+      </div>`).join('')}
+    </div>
+  `;
+}
+
+/* =====================================================================
+   9. ПРОСМОТР / УДАЛЕНИЕ
+   ===================================================================== */
+function openViewAd(id) {
+  const a = ads.find(x => x.id === id);
+  if (!a) return;
+  const me = currentUser();
+  const mine = me && a.ownerId === me.id;
+  const fav = isFav(a.id);
+
+  let photoHtml = a.photo
+    ? `<div style="margin-bottom:12px;border-radius:10px;overflow:hidden"><img src="${a.photo}" style="width:100%;display:block" alt=""></div>`
+    : '';
+
+  const actions = [];
+  if (!mine && a.ownerId) {
+    actions.push(`<button class="btn-save" onclick="openChat(${a.id})">💬 Написать продавцу</button>`);
+  }
+  if (mine) {
+    actions.push(`<button class="btn-edit" onclick="closeAllModals(); openAdModal(${a.id})">Редактировать</button>`);
+    if (a.status === 'active') {
+      actions.push(`<button class="btn-save" onclick="markSold(${a.id})">Отметить проданным</button>`);
+    }
+  }
+  actions.push(`<button class="btn-cancel" onclick="closeAllModals()">Закрыть</button>`);
+
+  document.getElementById('viewModal').innerHTML = `
+    ${photoHtml}
+    <h2 style="margin-top:0">${escapeHtml(a.title)}</h2>
+    <div style="font-size:24px;font-weight:700;margin-bottom:10px">${formatPrice(a.price)}</div>
+    <div style="font-size:14px;color:#666;margin-bottom:6px">📂 ${a.cat}</div>
+    <div style="font-size:14px;color:#666;margin-bottom:6px">📍 ${escapeHtml(a.city)}</div>
+    <div style="font-size:12px;color:#999;margin-bottom:14px">Опубликовано: ${fmtTime(a.createdAt||Date.now())}</div>
+    <div style="font-size:14px;line-height:1.5;color:#333;margin-bottom:10px">${escapeHtml(a.desc||'Описание не указано.')}</div>
+    <div style="margin-bottom:10px">
+      <button class="icon-btn ${fav?'fav-active':''}" style="width:auto;padding:0 12px;border-radius:20px;height:34px;display:inline-flex;gap:6px" onclick="toggleFav(${a.id});openViewAd(${a.id})">${fav?'❤️ В избранном':'🤍 В избранное'}</button>
+    </div>
+    <div class="modal-actions" style="flex-wrap:wrap">${actions.join('')}</div>
+  `;
+  document.getElementById('viewOverlay').classList.add('open');
+}
+
+function markSold(id) {
+  const me = currentUser();
+  if (!me) return;
+  ads = ads.map(a => a.id === id && a.ownerId === me.id ? { ...a, status: 'sold' } : a);
+  saveAds(ads);
+  closeAllModals();
+  render();
+  showToast('Отмечено как проданное ✅');
+}
+
+function removeAd(id) {
+  const me = currentUser();
+  if (!me) { openAuth('login'); return; }
+  const a = ads.find(x => x.id === id);
+  if (!a || a.ownerId !== me.id) { showToast('Это не ваше объявление'); return; }
+  if (!confirm(`Удалить «${a.title}»?`)) return;
+  ads = ads.filter(x => x.id !== id);
+  saveAds(ads);
+  closeAllModals();
+  render();
+  if (view === 'profile') renderProfileModal();
+  showToast('Удалено 🗑️');
+}
+
+/* =====================================================================
+   10. МОДАЛКА ОБЪЯВЛЕНИЯ
+   ===================================================================== */
+function openAdModal(id = null) {
+  const me = currentUser();
+  if (!me) { openAuth('login'); return; }
+  editingId = id;
+  const isEdit = id !== null;
+  const a = isEdit ? ads.find(x => x.id === id) : null;
+  if (isEdit && (!a || a.ownerId !== me.id)) { showToast('Нет доступа'); return; }
+
+  const selOptions = categories.filter(c => c !== 'Все').map(c =>
+    `<option value="${c}">${c}</option>`).join('');
+
+  document.getElementById('adModal').innerHTML = `
+    <h2>${isEdit ? 'Редактировать объявление' : 'Новое объявление'}</h2>
+    <label>Фото</label>
+    <div class="photo-upload">
+      <div class="photo-drop" id="photoDrop">📷 Нажмите или перетащите фото<input type="file" id="inPhoto" accept="image/*"></div>
+      <div class="photo-preview" id="photoPreview">
+        <img id="previewImg" alt="">
+        <button class="photo-remove" type="button" onclick="clearPhoto()">✕</button>
+      </div>
+      <div class="photo-hint">JPG/PNG/WebP до ${MAX_FILE_MB} МБ, сжимается до ~800px</div>
+    </div>
+    <label>Название</label>
+    <input type="text" id="inTitle" placeholder="Например, iPhone 13 128GB">
+    <label>Цена, ₽</label>
+    <input type="number" id="inPrice" min="0" placeholder="45000">
+    <label>Категория</label>
+    <select id="inCat">${selOptions}</select>
+    <label>Город</label>
+    <input type="text" id="inCity" placeholder="Москва">
+    <label>Описание</label>
+    <textarea id="inDesc" placeholder="Состояние, детали..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAllModals()">Отмена</button>
+      <button class="btn-save" onclick="submitAd()">${isEdit?'Сохранить':'Опубликовать'}</button>
+    </div>
+  `;
+  document.getElementById('adOverlay').classList.add('open');
+
+  // заполняем
+  document.getElementById('inTitle').value = a ? a.title : '';
+  document.getElementById('inPrice').value = a ? a.price : '';
+  document.getElementById('inCat').value = a ? a.cat : categories[1];
+  document.getElementById('inCity').value = a ? a.city : '';
+  document.getElementById('inDesc').value = a ? (a.desc||'') : '';
+  currentPhotoData = a ? a.photo : null;
+  if (currentPhotoData) {
+    document.getElementById('previewImg').src = currentPhotoData;
+    document.getElementById('photoPreview').classList.add('visible');
+    document.getElementById('photoDrop').style.display = 'none';
+  } else {
+    document.getElementById('photoPreview').classList.remove('visible');
+    document.getElementById('photoDrop').style.display = '';
+  }
+
+  // слушатели фото
+  const fIn = document.getElementById('inPhoto');
+  const dz = document.getElementById('photoDrop');
+  dz.addEventListener('click', () => fIn.click());
+  ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
+  ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
+  dz.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) handleFile(f); });
+  fIn.addEventListener('change', e => { const f = e.target.files[0]; if (f) handleFile(f); });
+}
+
+function handleFile(file) {
+  if (!file.type.startsWith('image/')) { showToast('Не изображение'); return; }
+  if (file.size > MAX_FILE_MB*1024*1024) { showToast(`Файл > ${MAX_FILE_MB} МБ`); return; }
+  const r = new FileReader();
+  r.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const d = compressImage(img);
+      if (!d) { showToast('Ошибка обработки'); return; }
+      currentPhotoData = d;
+      document.getElementById('previewImg').src = d;
+      document.getElementById('photoPreview').classList.add('visible');
+      document.getElementById('photoDrop').style.display = 'none';
+    };
+    img.onerror = () => showToast('Битый файл');
+    img.src = ev.target.result;
+  };
+  r.readAsDataURL(file);
+}
+function compressImage(img) {
+  let {width: w, height: h} = img;
+  if (w > h && w > MAX_IMG) { h = Math.round(h*MAX_IMG/w); w = MAX_IMG; }
+  else if (h >= w && h > MAX_IMG) { w = Math.round(w*MAX_IMG/h); h = MAX_IMG; }
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,w,h);
+  ctx.drawImage(img,0,0,w,h);
+  try { return c.toDataURL('image/jpeg', JPEG_Q); } catch { return null; }
+}
+function clearPhoto() {
+  currentPhotoData = null;
+  const inp = document.getElementById('inPhoto'); if (inp) inp.value = '';
+  const pi = document.getElementById('previewImg'); if (pi) pi.removeAttribute('src');
+  document.getElementById('photoPreview')?.classList.remove('visible');
+  const pd = document.getElementById('photoDrop'); if (pd) pd.style.display = '';
+}
+
+function submitAd() {
+  const me = currentUser();
+  if (!me) { openAuth('login'); return; }
+  const title = document.getElementById('inTitle').value.trim();
+  const price = parseInt(document.getElementById('inPrice').value, 10);
+  const cat = document.getElementById('inCat').value;
+  const city = document.getElementById('inCity').value.trim() || 'Не указан';
+  const desc = document.getElementById('inDesc').value.trim();
+  if (!title) { showToast('Введите название'); return; }
+  if (!price || price <= 0) { showToast('Введите цену'); return; }
+
+  const prev = ads;
+  if (editingId === null) {
+    ads = [{ id: nextId++, title, price, cat, city, desc, photo: currentPhotoData, ownerId: me.id, status: 'active', createdAt: Date.now() }, ...ads];
+  } else {
+    const old = ads.find(a => a.id === editingId);
+    if (!old || old.ownerId !== me.id) { showToast('Нет доступа'); return; }
+    ads = ads.map(a => a.id === editingId ? { ...a, title, price, cat, city, desc, photo: currentPhotoData } : a);
+  }
+  if (!saveAds(ads)) { ads = prev; if (editingId === null) nextId--; return; }
+  const wasEdit = editingId !== null;
+  closeAllModals(); render();
+  if (view === 'profile') renderProfileModal();
+  showToast(wasEdit ? 'Обновлено ✏️' : 'Опубликовано ✅');
+}
+
+/* =====================================================================
+   11. АУТЕНТИФИКАЦИЯ
+   ===================================================================== */
+let authState = { mode: 'login' };
+function openAuth(mode = 'login') {
+  authState = { mode };
+  document.getElementById('authOverlay').classList.add('open');
+  renderAuth();
+}
+function closeAllModals() {
+  document.querySelectorAll('.modal-overlay.open').forEach(el => el.classList.remove('open'));
+}
+function renderAuth() {
+  const box = document.getElementById('authModal');
+  if (authState.mode === 'login') box.innerHTML = htmlLogin();
+  else if (authState.mode === 'register') box.innerHTML = htmlRegister();
+  else if (authState.mode === 'setup2fa') box.innerHTML = htmlSetup2FA();
+  else if (authState.mode === 'totp') box.innerHTML = htmlTOTP();
+  setTimeout(() => { const f = box.querySelector('input'); if (f) f.focus(); }, 50);
+  if (authState.mode === 'setup2fa') renderCodeInputs('setupCodeInputs');
+  if (authState.mode === 'totp') renderCodeInputs('loginCodeInputs');
+}
+function switchAuthMode(m) { authState.mode = m; renderAuth(); }
+
+function htmlLogin() {
+  return `
+    <h2>Вход</h2>
+    <div class="auth-tabs">
+      <button class="auth-tab active">Вход</button>
+      <button class="auth-tab" onclick="switchAuthMode('register')">Регистрация</button>
+    </div>
+    <label>Логин или email</label>
+    <input type="text" id="loginIdent" autocomplete="username">
+    <label>Пароль</label>
+    <input type="password" id="loginPass" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <div class="auth-error" id="authError"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAllModals()">Отмена</button>
+      <button class="btn-save" onclick="doLogin()">Войти</button>
+    </div>
+  `;
+}
+async function doLogin() {
+  const ident = document.getElementById('loginIdent').value.trim().toLowerCase();
+  const pass = document.getElementById('loginPass').value;
+  const err = document.getElementById('authError'); err.textContent = '';
+  if (!ident || !pass) { err.textContent = 'Заполните оба поля'; return; }
+  const u = findUser(ident);
+  if (!u) { err.textContent = 'Пользователь не найден'; return; }
+  const h = await hashPassword(pass, u.salt);
+  if (h !== u.passwordHash) { err.textContent = 'Неверный пароль'; return; }
+  if (u.twoFA && u.totpSecret) {
+    authState.pendingUserId = u.id;
+    authState.mode = 'totp';
+    renderAuth();
+    return;
+  }
+  finishLogin(u);
+}
+function finishLogin(u) {
+  setSession({ userId: u.id, loginAt: Date.now() });
+  closeAllModals();
+  renderNav(); renderUserArea(); render();
+  showToast(`Добро пожаловать, ${u.name}!`);
+}
+
+function htmlRegister() {
+  return `
+    <h2>Регистрация</h2>
+    <div class="auth-tabs">
+      <button class="auth-tab" onclick="switchAuthMode('login')">Вход</button>
+      <button class="auth-tab active">Регистрация</button>
+    </div>
+    <label>Имя</label>
+    <input type="text" id="regName" placeholder="Как вас зовут">
+    <label>Логин</label>
+    <input type="text" id="regLogin" placeholder="латиница, 3–20" autocomplete="username">
+    <label>Email (необязательно)</label>
+    <input type="email" id="regEmail">
+    <label>Пароль</label>
+    <input type="password" id="regPass" autocomplete="new-password">
+    <label>Повторите пароль</label>
+    <input type="password" id="regPass2" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()">
+    <div class="auth-error" id="authError"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="switchAuthMode('login')">Назад</button>
+      <button class="btn-save" onclick="doRegister()">Создать</button>
+    </div>
+  `;
+}
+async function doRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const login = document.getElementById('regLogin').value.trim().toLowerCase();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const p1 = document.getElementById('regPass').value;
+  const p2 = document.getElementById('regPass2').value;
+  const err = document.getElementById('authError'); err.textContent = '';
+  if (!name) { err.textContent = 'Введите имя'; return; }
+  if (!/^[a-z0-9_]{3,20}$/.test(login)) { err.textContent = 'Логин: 3–20, латиница/цифры/_'; return; }
+  if (findUser(login)) { err.textContent = 'Логин занят'; return; }
+  if (email && findUser(email)) { err.textContent = 'Email уже используется'; return; }
+  if (p1.length < 6) { err.textContent = 'Пароль ≥ 6 символов'; return; }
+  if (p1 !== p2) { err.textContent = 'Пароли не совпадают'; return; }
+  const salt = genSalt();
+  const passwordHash = await hashPassword(p1, salt);
+  const users = loadUsers();
+  const id = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+  users.push({ id, name, login, email: email||null, salt, passwordHash, twoFA: false, totpSecret: null, createdAt: Date.now() });
+  if (!saveUsers(users)) { err.textContent = 'Ошибка сохранения'; return; }
+  authState.pendingUserId = id;
+  authState.setupSecret = generateSecret();
+  authState.mode = 'setup2fa';
+  renderAuth();
+}
+
+function htmlSetup2FA() {
+  return `
+    <h2>Двухфакторная защита</h2>
+    <p style="font-size:14px;color:#555;margin-bottom:10px">
+      Отсканируйте «QR» в приложении-аутентификаторе (Google Authenticator, Authy, 1Password) или введите ключ вручную.
+    </p>
+    <div style="text-align:center;font-size:56px;margin:10px 0">🔐</div>
+    <div style="font-size:13px;color:#777;text-align:center">Ключ для ручного ввода:</div>
+    <div class="secret-box" id="secretBox">${authState.setupSecret}</div>
+    <label>Введите 6-значный код</label>
+    <div class="code-inputs" id="setupCodeInputs"></div>
+    <div class="auth-error" id="authError"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="skipSetup2FA()">Пропустить</button>
+      <button class="btn-save" onclick="confirmSetup2FA()">Включить</button>
+    </div>
+  `;
+}
+async function confirmSetup2FA() {
+  const code = getCode('setupCodeInputs');
+  const err = document.getElementById('authError'); err.textContent = '';
+  if (code.length !== CODE_LEN) { err.textContent = 'Введите 6 цифр'; return; }
+  if (!await verifyTotp(authState.setupSecret, code)) { err.textContent = 'Неверный код. Проверьте время на телефоне.'; return; }
+  const users = loadUsers();
+  const u = users.find(x => x.id === authState.pendingUserId);
+  if (!u) { err.textContent = 'Пользователь не найден'; return; }
+  u.twoFA = true; u.totpSecret = authState.setupSecret;
+  saveUsers(users);
+  finishLogin(u);
+  showToast('2FA включена ✅');
+}
+function skipSetup2FA() {
+  const u = loadUsers().find(x => x.id === authState.pendingUserId);
+  if (!u) { closeAllModals(); return; }
+  finishLogin(u);
+  showToast('2FA не включена');
+}
+
+function htmlTOTP() {
+  return `
+    <h2>Двухфакторная проверка</h2>
+    <p style="font-size:14px;color:#555;margin-bottom:8px">Введите 6-значный код из приложения.</p>
+    <div class="code-inputs" id="loginCodeInputs"></div>
+    <div class="auth-error" id="authError"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="cancelTOTP()">Отмена</button>
+      <button class="btn-save" onclick="confirmTOTP()">Подтвердить</button>
+    </div>
+  `;
+}
+async function confirmTOTP() {
+  const code = getCode('loginCodeInputs');
+  const err = document.getElementById('authError'); err.textContent = '';
+  if (code.length !== CODE_LEN) { err.textContent = 'Введите 6 цифр'; return; }
+  const u = loadUsers().find(x => x.id === authState.pendingUserId);
+  if (!u) { err.textContent = 'Пользователь не найден'; return; }
+  if (!await verifyTotp(u.totpSecret, code)) { err.textContent = 'Неверный код'; return; }
+  finishLogin(u);
+}
+function cancelTOTP() { authState.mode = 'login'; renderAuth(); }
+
+function renderCodeInputs(id) {
+  const box = document.getElementById(id);
+  if (!box) return;
+  box.innerHTML = Array.from({length: CODE_LEN}, (_, i) =>
+    `<input type="text" inputmode="numeric" maxlength="1" data-idx="${i}">`).join('');
+  const inputs = [...box.querySelectorAll('input')];
+  inputs.forEach((inp, i) => {
+    inp.addEventListener('input', e => {
+      e.target.value = e.target.value.replace(/\D/g,'').slice(-1);
+      if (e.target.value && i < inputs.length-1) inputs[i+1].focus();
+    });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !e.target.value && i > 0) inputs[i-1].focus();
+      if (e.key === 'ArrowLeft' && i > 0) inputs[i-1].focus();
+      if (e.key === 'ArrowRight' && i < inputs.length-1) inputs[i+1].focus();
+    });
+    inp.addEventListener('paste', e => {
+      e.preventDefault();
+      const t = (e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'');
+      if (!t) return;
+      for (let j=0;j<inputs.length;j++) inputs[j].value = t[j] || '';
+      const l = Math.min(t.length, inputs.length) - 1;
+      if (l >= 0) inputs[l].focus();
+    });
+  });
+  if (inputs[0]) inputs[0].focus();
+}
+function getCode(id) {
+  const box = document.getElementById(id);
+  if (!box) return '';
+  return [...box.querySelectorAll('input')].map(i => i.value||'').join('');
+}
+
+/* =====================================================================
+   12. ЧАТ
+   ===================================================================== */
+function openChat(adId) {
+  const me = currentUser();
+  if (!me) { openAuth('login'); return; }
+  const ad = ads.find(a => a.id === adId);
+  if (!ad || !ad.ownerId) { showToast('У объявления нет владельца'); return; }
+  if (ad.ownerId === me.id) { showToast('Это ваше объявление'); return; }
+  markChatRead(adId, me.id, ad.ownerId);
+  renderChat(adId);
+  document.getElementById('chatOverlay').classList.add('open');
+}
+function renderChat(adId) {
+  const me = currentUser();
+  const ad = ads.find(a => a.id === adId);
+  const other = ad.ownerId;
+  const msgs = getChat(adId, me.id, other);
+  const otherUser = loadUsers().find(x => x.id === other);
+  const body = msgs.length ? msgs.map(m => `
+    <div class="msg ${m.from===me.id?'me':'them'}">
+      ${escapeHtml(m.text)}
+      <div class="msg-time">${fmtTime(m.ts)}</div>
+    </div>`).join('') : `<div style="text-align:center;color:#999;padding:20px">Начните диалог — напишите первым 👋</div>`;
+
+  document.getElementById('chatModal').innerHTML = `
+    <h2>💬 ${escapeHtml(ad.title)}</h2>
+    <div style="font-size:13px;color:#666;margin-bottom:10px">Продавец: ${escapeHtml(otherUser?otherUser.name:'—')}</div>
+    <div class="chat-wrap">
+      <div class="chat-messages" id="chatMessages">${body}</div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Ваше сообщение..." onkeydown="if(event.key==='Enter')sendMsg(${adId})">
+        <button onclick="sendMsg(${adId})">Отправить</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAllModals()">Закрыть</button>
+    </div>
+  `;
+  setTimeout(() => {
+    const c = document.getElementById('chatMessages');
+    if (c) c.scrollTop = c.scrollHeight;
+  }, 10);
+}
+function sendMsg(adId) {
+  const inp = document.getElementById('chatInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  const me = currentUser();
+  const ad = ads.find(a => a.id === adId);
+  addMsg(adId, me.id, ad.ownerId, text);
+  renderChat(adId);
+}
+
+function openChatsList() {
+  const me = currentUser();
+  if (!me) { openAuth('login'); return; }
+  const chats = loadChats();
+  const myChats = [];
+  for (const k in chats) {
+    const msgs = chats[k];
+    if (!msgs.length) continue;
+    const [adId, u1, u2] = k.split('::');
+    if (u1 !== me.id && u2 !== me.id) continue;
+    const other = u1 === me.id ? u2 : u1;
+    const ad = ads.find(a => a.id === parseInt(adId));
+    if (!ad) continue;
+    const last = msgs[msgs.length-1];
+    const unread = msgs.filter(m => m.from !== me.id && !m.read).length;
+    myChats.push({ adId: parseInt(adId), other, last, unread, adTitle: ad.title });
+  }
+  myChats.sort((a,b) => b.last.ts - a.last.ts);
+
+  const body = myChats.length ? myChats.map(c => `
+    <div class="profile-item" style="cursor:pointer" onclick="closeAllModals(); openChat(${c.adId})">
+      <div class="thumb">💬</div>
+      <div class="profile-item-main">
+        <div class="profile-item-title">${escapeHtml(c.adTitle)}</div>
+        <div class="profile-item-sub">${escapeHtml(c.last.text.slice(0,60))}${c.last.text.length>60?'…':''}</div>
+      </div>
+      ${c.unread ? `<span style="background:#d33;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px">${c.unread}</span>` : ''}
+    </div>`).join('') : `<div class="empty">Пока нет сообщений. Напишите продавцу из объявления.</div>`;
+
+  document.getElementById('chatModal').innerHTML = `
+    <h2>💬 Мои сообщения</h2>
+    <div class="profile-list">${body}</div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAllModals()">Закрыть</button>
+    </div>
+  `;
+  document.getElementById('chatOverlay').classList.add('open');
+}
+
+/* =====================================================================
+   13. ПРОФИЛЬ
+   ===================================================================== */
+let profileTab = 'my';
+function renderProfileModal() {
+  const me = currentUser();
+  if (!me) { openAuth('login'); return; }
+  const badge = me.twoFA ? '<span class="badge-2fa">2FA</span>' : '<span class="badge-2fa off">без 2FA</span>';
+  const tabs = `
+    <div class="profile-tabs">
+      <button class="profile-tab ${profileTab==='my'?'active':''}" onclick="setProfileTab('my')">Мои объявления</button>
+      <button class="profile-tab ${profileTab==='sold'?'active':''}" onclick="setProfileTab('sold')">Проданные</button>
+      <button class="profile-tab ${profileTab==='settings'?'active':''}" onclick="setProfileTab('settings')">Настройки</button>
+    </div>
+  `;
+  let body = '';
+  if (profileTab === 'my' || profileTab === 'sold') {
+    const status = profileTab === 'my' ? 'active' : 'sold';
+    const items = ads.filter(a => a.ownerId === me.id && a.status === status);
+    body = items.length ? `<div class="profile-list">${items.map(a => `
+      <div class="profile-item">
+        ${a.photo?`<img src="${a.photo}" alt="">`:`<div class="thumb">${emojiByCat[a.cat]||'📦'}</div>`}
+        <div class="profile-item-main">
+          <div class="profile-item-title">${escapeHtml(a.title)}</div>
+          <div class="profile-item-sub">${formatPrice(a.price)} · ${escapeHtml(a.city)}</div>
+        </div>
+        <div class="profile-item-actions">
+          <button class="mini-btn open" onclick="closeAllModals(); openViewAd(${a.id})">Открыть</button>
+          <button class="mini-btn edit" onclick="closeAllModals(); openAdModal(${a.id})">✎</button>
+          ${a.status==='active'?`<button class="mini-btn mark" onclick="markSold(${a.id})" title="Отметить проданным">✓</button>`:''}
+          <button class="mini-btn del" onclick="removeAd(${a.id})">✕</button>
+        </div>
+      </div>`).join('')}</div>`
+      : `<div class="empty">${profileTab==='my'?'Нет активных объявлений':'Нет проданных'}</div>`;
+  } else {
+    body = `
+      <div class="settings-row">
+        <h3>Профиль</h3>
+        <p>Имя: <b>${escapeHtml(me.name)}</b> · логин: ${escapeHtml(me.login)} ${badge}</p>
+        <button class="mini-btn edit" onclick="openEditName()">Изменить имя</button>
+      </div>
+      <div class="settings-row">
+        <h3>Смена пароля</h3>
+        <p>Пароль: ••••••••</p>
+        <button class="mini-btn edit" onclick="openChangePass()">Изменить пароль</button>
+      </div>
+      <div class="settings-row">
+        <h3>Двухфакторная защита</h3>
+        <p>${me.twoFA ? 'Включена — при входе запрашивается код из приложения.' : 'Не включена — рекомендуем включить.'}</p>
+        <button class="mini-btn ${me.twoFA?'del':'mark'}" onclick="${me.twoFA?'disable2FA()':'enable2FA()'}">${me.twoFA?'Отключить 2FA':'Включить 2FA'}</button>
+      </div>
+      <div class="settings-row">
+        <h3>Выход</h3>
+        <button class="mini-btn del" onclick="logout(); closeAllModals()">Выйти из аккаунта</button>
+      </div>
+    `;
+  }
+
+  document.getElementById('profileModal').innerHTML = `
+    <h2>👤 ${escapeHtml(me.name)}</h2>
+    ${tabs}
+    ${body}
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAllModals()">Закрыть</button>
+    </div>
+  `;
+  document.getElementById('profileOverlay').classList.add('open');
+}
+function setProfileTab(t) { profileTab = t; renderProfileModal(); }
+
+function openEditName() {
+  const me = currentUser();
+  const newName = prompt('Новое имя:', me.name);
+  if (!newName || !newName.trim()) return;
+  const users = loadUsers();
+  const u = users.find(x => x.id === me.id);
+  u.name = newName.trim();
+  saveUsers(users);
+  renderUserArea(); renderProfileModal();
+  showToast('Имя изменено');
+}
+
+async function openChangePass() {
+  const me = currentUser();
+  const oldP = prompt('Текущий пароль:');
+  if (!oldP) return;
+  const h = await hashPassword(oldP, me.salt);
+  if (h !== me.passwordHash) { showToast('Неверный пароль'); return; }
+  const newP = prompt('Новый пароль (≥ 6 символов):');
+  if (!newP || newP.length < 6) { showToast('Слишком короткий'); return; }
+  const salt = genSalt();
+  const newHash = await hashPassword(newP, salt);
+  const users = loadUsers();
+  const u = users.find(x => x.id === me.id);
+  u.salt = salt; u.passwordHash = newHash;
+  saveUsers(users);
+  showToast('Пароль обновлён ✅');
+}
+
+function enable2FA() {
+  authState.pendingUserId = currentUser().id;
+  authState.setupSecret = generateSecret();
+  authState.mode = 'setup2fa';
+  authState.fromProfile = true;
+  closeAllModals();
+  document.getElementById('authOverlay').classList.add('open');
+  renderAuth();
+}
+function disable2FA() {
+  if (!confirm('Отключить 2FA? Это снизит защиту.')) return;
+  const me = currentUser();
+  const users = loadUsers();
+  const u = users.find(x => x.id === me.id);
+  u.twoFA = false; u.totpSecret = null;
+  saveUsers(users);
+  renderUserArea(); renderProfileModal();
+  showToast('2FA отключена');
+}
+
+/* =====================================================================
+   14. TOAST / ESC / СТАРТ
+   ===================================================================== */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeAllModals();
+});
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) closeAllModals(); });
+});
+
+renderCategories();
+renderNav();
+renderUserArea();
+render();
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Барахло — купи-продай</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { background: #f5f6f8; color: #222; }
+  a { color: #0a7cff; text-decoration: none; }
+  button { font-family: inherit; }
+
+  /* ---------- Шапка ---------- */
+  header {
+    background: #fff; border-bottom: 1px solid #e5e5e5; padding: 12px 20px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-inner {
+    max-width: 1200px; margin: 0 auto; display: flex; align-items: center;
+    gap: 14px; flex-wrap: wrap;
+  }
+  .logo { font-size: 22px; font-weight: 700; color: #0a7cff; white-space: nowrap; cursor: pointer; }
+  .search-box { flex: 1; min-width: 200px; display: flex; }
+  .search-box input {
+    flex: 1; padding: 10px 14px; border: 1px solid #ccc; border-right: none;
+    border-radius: 8px 0 0 8px; font-size: 15px; outline: none;
+  }
+  .search-box input:focus { border-color: #0a7cff; }
+  .search-box button {
+    padding: 10px 20px; background: #0a7cff; color: #fff; border: none;
+    border-radius: 0 8px 8px 0; cursor: pointer; font-size: 15px;
+  }
+  .search-box button:hover { background: #005fcc; }
+  .btn-post {
+    padding: 10px 18px; background: #00b341; color: #fff; border: none;
+    border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 15px; white-space: nowrap;
+  }
+  .btn-post:hover { background: #009036; }
+  .nav-icons { display: flex; align-items: center; gap: 8px; }
+  .nav-btn {
+    position: relative; padding: 9px 14px; background: #f0f2f5; border: none;
+    border-radius: 8px; cursor: pointer; font-size: 14px; color: #333;
+  }
+  .nav-btn:hover { background: #e4e8ee; }
+  .nav-btn.active { background: #0a7cff; color: #fff; }
+  .badge-count {
+    position: absolute; top: -4px; right: -4px; background: #d33; color: #fff;
+    font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 10px;
+    min-width: 18px; text-align: center;
+  }
+  .user-area { display: flex; align-items: center; gap: 8px; }
+  .user-name { font-size: 14px; font-weight: 600; cursor: pointer; }
+  .user-name:hover { color: #0a7cff; }
+  .btn-logout {
+    padding: 9px 14px; background: #eee; color: #333; border: none;
+    border-radius: 8px; cursor: pointer; font-size: 14px;
+  }
+  .btn-logout:hover { background: #ddd; }
+  .btn-auth {
+    padding: 9px 16px; background: #0a7cff; color: #fff; border: none;
+    border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600;
+  }
+  .btn-auth:hover { background: #005fcc; }
+
+  /* ---------- Категории ---------- */
+  .categories {
+    max-width: 1200px; margin: 18px auto; padding: 0 20px;
+    display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .cat-btn {
+    padding: 8px 16px; background: #fff; border: 1px solid #ddd;
+    border-radius: 20px; cursor: pointer; font-size: 14px; transition: 0.2s;
+  }
+  .cat-btn:hover { border-color: #0a7cff; color: #0a7cff; }
+  .cat-btn.active { background: #0a7cff; color: #fff; border-color: #0a7cff; }
+
+  /* ---------- Контейнер ---------- */
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 20px 40px; }
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .results-info { color: #777; font-size: 14px; }
+  .toolbar-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .sort-select {
+    padding: 8px 12px; border: 1px solid #ccc; border-radius: 8px;
+    background: #fff; font-size: 14px; color: #333; cursor: pointer; outline: none;
+  }
+  .sort-select:hover, .sort-select:focus { border-color: #0a7cff; }
+  .btn-filter {
+    padding: 8px 14px; border: 1px solid #ccc; border-radius: 8px;
+    background: #fff; font-size: 14px; cursor: pointer; color: #333;
+  }
+  .btn-filter:hover { border-color: #0a7cff; color: #0a7cff; }
+  .btn-filter.has-filters { border-color: #0a7cff; color: #0a7cff; background: #f0f7ff; }
+
+  /* ---------- Фильтры ---------- */
+  .filters-panel {
+    display: none; background: #fff; border-radius: 12px; padding: 16px;
+    margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .filters-panel.open { display: block; }
+  .filters-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px; align-items: end;
+  }
+  .filter-field label { display: block; font-size: 12px; color: #666; margin-bottom: 4px; }
+  .filter-field input, .filter-field select {
+    width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px;
+    font-size: 14px; outline: none;
+  }
+  .filter-field input:focus, .filter-field select:focus { border-color: #0a7cff; }
+  .filter-check { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+  .filter-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .filter-actions button {
+    padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600;
+  }
+  .filter-apply { background: #0a7cff; color: #fff; }
+  .filter-apply:hover { background: #005fcc; }
+  .filter-reset { background: #eee; color: #333; }
+  .filter-reset:hover { background: #ddd; }
+
+  /* ---------- Сетка ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .card {
+    background: #fff; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07); transition: 0.2s; cursor: pointer;
+    display: flex; flex-direction: column; position: relative;
+  }
+  .card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); transform: translateY(-2px); }
+  .card.sold { opacity: 0.7; }
+  .card-img {
+    height: 160px; background: #e9edf2; display: flex; align-items: center;
+    justify-content: center; font-size: 48px; color: #b9c2cc; overflow: hidden; position: relative;
+  }
+  .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card-img .sold-tag {
+    position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; background: rgba(0,0,0,0.45);
+    color: #fff; font-weight: 700; font-size: 16px; letter-spacing: 1px;
+  }
+  .card-body { padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .card-price { font-size: 18px; font-weight: 700; color: #111; }
+  .card-title { font-size: 14px; color: #333; line-height: 1.35; flex: 1; }
+  .card-location { font-size: 12px; color: #999; }
+  .card-actions {
+    position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 6px;
+    opacity: 0; transition: 0.2s; z-index: 2;
+  }
+  .card:hover .card-actions { opacity: 1; }
+  .icon-btn {
+    width: 32px; height: 32px; border: none; border-radius: 50%;
+    background: rgba(255,255,255,0.95); font-size: 15px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15); color: #555;
+  }
+  .icon-btn:hover { background: #0a7cff; color: #fff; }
+  .icon-btn.fav-active { color: #d33; }
+  .icon-btn.fav-active:hover { background: #d33; color: #fff; }
+  .icon-btn.delete:hover { background: #d33; color: #fff; }
+
+  .empty { text-align: center; padding: 60px 20px; color: #999; font-size: 16px; }
+
+  /* ---------- Пагинация ---------- */
+  .pagination {
+    display: flex; justify-content: center; align-items: center; gap: 8px;
+    margin-top: 24px; flex-wrap: wrap;
+  }
+  .page-btn {
+    padding: 8px 14px; background: #fff; border: 1px solid #ddd;
+    border-radius: 8px; cursor: pointer; font-size: 14px; color: #333;
+  }
+  .page-btn:hover:not(:disabled) { border-color: #0a7cff; color: #0a7cff; }
+  .page-btn.active { background: #0a7cff; color: #fff; border-color: #0a7cff; }
+  .page-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* ---------- Модальные окна ---------- */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    z-index: 200; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; padding: 24px; width: 100%;
+    max-width: 460px; max-height: 90vh; overflow-y: auto;
+  }
+  .modal.wide { max-width: 700px; }
+  .modal h2 { margin-bottom: 16px; font-size: 20px; }
+  .modal label { display: block; font-size: 13px; color: #555; margin-bottom: 4px; margin-top: 12px; }
+  .modal input[type="text"], .modal input[type="number"], .modal input[type="email"],
+  .modal input[type="password"], .modal select, .modal textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px;
+    font-size: 14px; outline: none; font-family: inherit;
+  }
+  .modal input:focus, .modal select:focus, .modal textarea:focus { border-color: #0a7cff; }
+  .modal textarea { resize: vertical; min-height: 60px; }
+
+  .modal-actions { margin-top: 20px; display: flex; gap: 10px; }
+  .modal-actions button {
+    flex: 1; padding: 11px; border: none; border-radius: 8px;
+    font-size: 15px; cursor: pointer; font-weight: 600;
+  }
+  .btn-save { background: #0a7cff; color: #fff; }
+  .btn-save:hover { background: #005fcc; }
+  .btn-cancel { background: #eee; color: #333; }
+  .btn-cancel:hover { background: #ddd; }
+  .btn-edit { background: #0a7cff; color: #fff; }
+  .btn-edit:hover { background: #005fcc; }
+  .btn-danger { background: #d33; color: #fff; }
+  .btn-danger:hover { background: #b02a2a; }
+
+  /* ---------- Фото ---------- */
+  .photo-upload { margin-top: 6px; }
+  .photo-drop {
+    border: 2px dashed #ccc; border-radius: 10px; padding: 18px; text-align: center;
+    cursor: pointer; transition: 0.2s; color: #888; font-size: 14px; background: #fafbfc;
+  }
+  .photo-drop:hover, .photo-drop.dragover { border-color: #0a7cff; background: #f0f7ff; color: #0a7cff; }
+  .photo-drop input[type="file"] { display: none; }
+  .photo-preview { display: none; margin-top: 10px; position: relative; border-radius: 10px; overflow: hidden; background: #eee; }
+  .photo-preview.visible { display: block; }
+  .photo-preview img { width: 100%; max-height: 220px; object-fit: cover; display: block; }
+  .photo-remove {
+    position: absolute; top: 6px; right: 6px; width: 30px; height: 30px;
+    border: none; border-radius: 50%; background: rgba(0,0,0,0.6); color: #fff;
+    font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .photo-remove:hover { background: #d33; }
+  .photo-hint { font-size: 12px; color: #999; margin-top: 6px; }
+
+  /* ---------- Auth ---------- */
+  .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .auth-tab {
+    flex: 1; padding: 10px; border: 1px solid #ddd; background: #f7f8fa;
+    border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; color: #555;
+  }
+  .auth-tab.active { background: #0a7cff; color: #fff; border-color: #0a7cff; }
+  .auth-error { color: #d33; font-size: 13px; margin-top: 10px; min-height: 18px; }
+  .auth-hint { font-size: 12px; color: #999; margin-top: 8px; }
+  .code-inputs { display: flex; gap: 8px; justify-content: center; margin: 16px 0; }
+  .code-inputs input {
+    width: 48px; height: 56px; text-align: center; font-size: 24px; font-weight: 700;
+    border: 1px solid #ccc; border-radius: 10px; outline: none;
+  }
+  .code-inputs input:focus { border-color: #0a7cff; box-shadow: 0 0 0 3px rgba(10,124,255,0.15); }
+  .secret-box {
+    background: #f7f8fa; padding: 10px 12px; border-radius: 8px;
+    font-family: monospace; font-size: 14px; letter-spacing: 1px;
+    word-break: break-all; text-align: center; margin: 10px 0; border: 1px dashed #ccc;
+  }
+  .badge-2fa {
+    display: inline-block; font-size: 11px; padding: 2px 8px;
+    background: #e6f4ea; color: #00a341; border-radius: 10px; margin-left: 6px;
+    font-weight: 600; vertical-align: middle;
+  }
+  .badge-2fa.off { background: #fdeaea; color: #d33; }
+
+  /* ---------- Чат ---------- */
+  .chat-wrap { display: flex; flex-direction: column; height: 420px; }
+  .chat-messages {
+    flex: 1; overflow-y: auto; padding: 8px; background: #f7f8fa;
+    border-radius: 10px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .msg {
+    max-width: 75%; padding: 8px 12px; border-radius: 12px;
+    font-size: 14px; line-height: 1.35; word-wrap: break-word;
+  }
+  .msg.me { background: #0a7cff; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .msg.them { background: #fff; color: #222; align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid #eee; }
+  .msg-time { font-size: 11px; opacity: 0.7; margin-top: 3px; }
+  .chat-input-row { display: flex; gap: 8px; margin-top: 10px; }
+  .chat-input-row input {
+    flex: 1; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px;
+    font-size: 14px; outline: none;
+  }
+  .chat-input-row input:focus { border-color: #0a7cff; }
+  .chat-input-row button {
+    padding: 10px 18px; background: #0a7cff; color: #fff; border: none;
+    border-radius: 8px; cursor: pointer; font-weight: 600;
+  }
+  .chat-input-row button:hover { background: #005fcc; }
+
+  /* ---------- Профиль ---------- */
+  .profile-tabs {
+    display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .profile-tab {
+    padding: 9px 16px; background: #fff; border: 1px solid #ddd;
+    border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; color: #555;
+  }
+  .profile-tab.active { background: #0a7cff; color: #fff; border-color: #0a7cff; }
+  .profile-list { display: flex; flex-direction: column; gap: 10px; }
+  .profile-item {
+    background: #fff; border-radius: 10px; padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .profile-item img, .profile-item .thumb {
+    width: 56px; height: 56px; border-radius: 8px; object-fit: cover;
+    background: #e9edf2; display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+  }
+  .profile-item-main { flex: 1; min-width: 0; }
+  .profile-item-title { font-size: 14px; font-weight: 600; color: #222; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .profile-item-sub { font-size: 12px; color: #888; margin-top: 2px; }
+  .profile-item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .mini-btn {
+    padding: 6px 10px; border: none; border-radius: 6px; font-size: 12px;
+    cursor: pointer; font-weight: 600;
+  }
+  .mini-btn.edit { background: #e8f1ff; color: #0a7cff; }
+  .mini-btn.edit:hover { background: #0a7cff; color: #fff; }
+  .mini-btn.del { background: #fdeaea; color: #d33; }
+  .mini-btn.del:hover { background: #d33; color: #fff; }
+  .mini-btn.mark { background: #e6f4ea; color: #00a341; }
+  .mini-btn.mark:hover { background: #00a341; color: #fff; }
+  .mini-btn.open { background: #f0f2f5; color: #333; }
+  .mini-btn.open:hover { background: #ddd; }
+
+  .settings-row { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid #eee; }
+  .settings-row h3 { font-size: 15px; margin-bottom: 8px; }
+  .settings-row p { font-size: 13px; color: #777; margin-bottom: 10px; }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #222; color: #fff; padding: 12px 24px; border-radius: 10px;
+    font-size: 14px; opacity: 0; transition: 0.3s; z-index: 300;
+    pointer-events: none; max-width: 90vw; text-align: center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  @media (max-width: 700px) {
+    .header-inner { gap: 10px; }
+    .btn-post { width: 100%; }
+    .search-box { order: 3; flex-basis: 100%; }
+    .nav-icons { margin-left: auto; }
+    .user-area { flex-basis: 100%; justify-content: flex-end; }
+    .card-actions { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo" onclick="goHome()">📦 Барахло</div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Что ищете?">
+      <button onclick="applySearch()">Найти</button>
+    </div>
+    <button class="btn-post" onclick="requireAuth(() => openAdModal())">+ Разместить</button>
+    <div class="nav-icons" id="navIcons"></div>
+    <div class="user-area" id="userArea"></div>
+  </div>
+</header>
+
+<div class="categories" id="categories"></div>
+
+<div class="container" id="mainView">
+  <div class="toolbar">
+    <div class="results-info" id="resultsInfo"></div>
+    <div class="toolbar-right">
+      <button class="btn-filter" id="btnFilter" onclick="toggleFilters()">⚙️ Фильтры</button>
+      <select class="sort-select" id="sortSelect" onchange="setSort(this.value)">
+        <option value="new">Сначала новые</option>
+        <option value="old">Сначала старые</option>
+        <option value="priceAsc">Цена: по возрастанию</option>
+        <option value="priceDesc">Цена: по убыванию</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="filters-panel" id="filtersPanel">
+    <div class="filters-grid">
+      <div class="filter-field">
+        <label>Цена от, ₽</label>
+        <input type="number" id="fPriceMin" min="0" placeholder="0">
+      </div>
+      <div class="filter-field">
+        <label>Цена до, ₽</label>
+        <input type="number" id="fPriceMax" min="0" placeholder="1000000">
+      </div>
+      <div class="filter-field">
+        <label>Город</label>
+        <input type="text" id="fCity" placeholder="Любой">
+      </div>
+      <div class="filter-field">
+        <label>&nbsp;</label>
+        <label class="filter-check"><input type="checkbox" id="fOnlyPhoto"> Только с фото</label>
+      </div>
+    </div>
+    <div class="filter-actions">
+      <button class="filter-apply" onclick="applyFilters()">Применить</button>
+      <button class="filter-reset" onclick="resetFilters()">Сбросить</button>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="pagination" id="pagination"></div>
+</div>
+
+<!-- Заглушка для других разделов -->
+<div class="container" id="altView" style="display:none"></div>
+
+<!-- Модалки -->
+<div class="modal-overlay" id="authOverlay"><div class="modal" id="authModal"></div></div>
+<div class="modal-overlay" id="adOverlay"><div class="modal" id="adModal"></div></div>
+<div class="modal-overlay" id="viewOverlay"><div class="modal wide" id="viewModal"></div></div>
+<div class="modal-overlay" id="chatOverlay"><div class="modal" id="chatModal"></div></div>
+<div class="modal-overlay" id="profileOverlay"><div class="modal wide" id="profileModal"></div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   1. КОНСТАНТЫ И УТИЛИТЫ
+   ===================================================================== */
+const KEYS = {
+  ads: 'barahlo_ads_v3',
+  seed: 'barahlo_seeded_v3',
+  sort: 'barahlo_sort_v1',
+  users: 'barahlo_users_v1',
+  session: 'barahlo_session_v1',
+  favs: 'barahlo_favs_v1',
+  chats: 'barahlo_chats_v1'
+};
+const MAX_IMG = 800, JPEG_Q = 0.75, MAX_FILE_MB = 10, CODE_LEN = 6;
+const TOTP_PERIOD = 30, TOTP_WINDOW = 1;
+const PER_PAGE = 8;
+
+const categories = ['Все','Электроника','Транспорт','Недвижимость','Дом и сад','Одежда','Хобби','Детское','Животные','Работа'];
+const emojiByCat = {
+  'Электроника':'📱','Транспорт':'🚗','Недвижимость':'🏠','Дом и сад':'🪴',
+  'Одежда':'👕','Хобби':'🎸','Детское':'🧸','Животные':'🐾','Работа':'💼'
+};
+
+function lsGet(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { console.warn(e); return false; } }
+function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function formatPrice(p) { return Number(p).toLocaleString('ru-RU') + ' ₽'; }
+function fmtTime(ts) {
+  const d = new Date(ts);
+  return d.toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+}
+
+/* =====================================================================
+   2. «ХЕШ» ПАРОЛЯ + TOTP (демо)
+   ===================================================================== */
+async function hashPassword(password, salt) {
+  const data = new TextEncoder().encode(salt + '::' + password);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+function genSalt() {
+  const a = new Uint8Array(16); crypto.getRandomValues(a);
+  return Array.from(a).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+function generateSecret() {
+  const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const a = new Uint8Array(32); crypto.getRandomValues(a);
+  return Array.from(a).map(b => alpha[b % 32]).join('');
+}
+async function totpCode(secret, counter) {
+  const data = new TextEncoder().encode(secret + ':' + counter);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  const b = new Uint8Array(buf);
+  const num = ((b[0] & 0x7f) << 24) | (b[1] << 16) | (b[2] << 8) | b[3];
+  return String(num % 1000000).padStart(6, '0');
+}
+function currentCounter() { return Math.floor(Date.now() / 1000 / TOTP_PERIOD); }
+async function verifyTotp(secret, input) {
+  const c = String(input).replace(/\D/g,'');
+  if (c.length !== CODE_LEN) return false;
+  const now = currentCounter();
+  for (let d = -TOTP_WINDOW; d <= TOTP_WINDOW; d++) {
+    if (await totpCode(secret, now + d) === c) return true;
+  }
+  return false;
+}
+
+/* =====================================================================
+   3. ПОЛЬЗОВАТЕЛИ / СЕССИЯ
+   ===================================================================== */
+function loadUsers() { return lsGet(KEYS.users, []); }
+function saveUsers(l) { return lsSet(KEYS.users, l); }
+function findUser(login) {
+  const l = String(login).trim().toLowerCase();
+  return loadUsers().find(u => u.login === l || u.email === l);
+}
+function getSession() { return lsGet(KEYS.session, null); }
+function setSession(s) { lsSet(KEYS.session, s); }
+function clearSession() { localStorage.removeItem(KEYS.session); }
+function currentUser() {
+  const s = getSession();
+  if (!s) return null;
+  return loadUsers().find(x => x.id === s.userId) || null;
+}
+function requireAuth(cb) {
+  if (currentUser()) cb();
+  else { openAuth('login'); showToast('Сначала войдите'); }
+}
+
+/* =====================================================================
+   4. ОБЪЯВЛЕНИЯ / ИЗБРАННОЕ / ЧАТЫ
+   ===================================================================== */
+const seedAds = [
+  { id:1, title:'iPhone 13 128GB, идеальное состояние', price:45000, cat:'Электроника', city:'Москва', desc:'Куплен год назад, батарея 92%.', photo:null, ownerId:null, status:'active', createdAt:Date.now()-86400000*2 },
+  { id:2, title:'Диван-кровать угловой, серый', price:18000, cat:'Дом и сад', city:'Санкт-Петербург', desc:'Раскладывается, ящик для белья.', photo:null, ownerId:null, status:'active', createdAt:Date.now()-86400000*5 },
+  { id:3, title:'Велосипед Trek Marlin 5', price:32000, cat:'Транспорт', city:'Казань', desc:'Размер M, ТО пройдено.', photo:null, ownerId:null, status:'active', createdAt:Date.now()-86400000*3 },
+  { id:4, title:'Ноутбук ASUS VivoBook 15', price:38000, cat:'Электроника', city:'Новосибирск', desc:'Ryzen 5, 16GB, 512GB SSD.', photo:null, ownerId:null, status:'active', createdAt:Date.now()-86400000*1 },
+  { id:5, title:'Куртка зимняя мужская, L', price:4500, cat:'Одежда', city:'Екатеринбург', desc:'Носилась один сезон.', photo:null, ownerId:null, status:'active', createdAt:Date.now()-86400000*7 },
+  { id:6, title:'Синтезатор Yamaha PSR-E373', price:21000, cat:'Хобби', city:'Москва', desc:'61 клавиша, стойка, педаль.', photo:null, ownerId:null, status:'active', createdAt:Date.now()-86400000*4 },
+  { id:7, title:'1-комнатная квартира, 38 м²', price:6500000, cat:'Недвижимость', city:'Москва', desc:'5 минут до метро.', photo:null, ownerId:null, status:'active', createdAt:Date.now()-86400000*6 },
+  { id:8, title:'PlayStation 5 + 2 геймпада', price:52000, cat:'Электроника', city:'Санкт-Петербург', desc:'Дисковая версия.', photo:null, ownerId:null, status:'active', createdAt:Date.now()-86400000*8 },
+  { id:9, title:'Коляска детская, 2 в 1', price:12000, cat:'Детское', city:'Москва', desc:'Люлька + прогулочный блок.', photo:null, ownerId:null, status:'active', createdAt:Date.now()-86400000*9 },
+  { id:10, title:'Котята мейн-кун, документы', price:25000, cat:'Животные', city:'Казань', desc:'Привиты, 2 месяца.', photo:null, ownerId:null, status:'active', createdAt:Date.now()-86400000*10 }
+];
+
+function loadAds() {
+  let list = lsGet(KEYS.ads, null);
+  if (!Array.isArray(list)) {
+    if (!localStorage.getItem(KEYS.seed)) {
+      localStorage.setItem(KEYS.seed, '1');
+      lsSet(KEYS.ads, seedAds);
+      return [...seedAds];
+    }
+    return [];
+  }
+  return list;
+}
+function saveAds(l) {
+  if (!lsSet(KEYS.ads, l)) { showToast('⚠️ Нет места в хранилище'); return false; }
+  return true;
+}
+function loadFavs() { return lsGet(KEYS.favs, []); }
+function saveFavs(l) { lsSet(KEYS.favs, l); }
+function isFav(id) { return loadFavs().includes(id); }
+function toggleFav(id) {
+  const f = loadFavs();
+  const i = f.indexOf(id);
+  if (i >= 0) f.splice(i, 1); else f.push(id);
+  saveFavs(f);
+  renderNav();
+  if (view === 'home') render();
+  if (view === 'favs') renderFavsView();
+}
+
+function loadChats() { return lsGet(KEYS.chats, {}); }
+function saveChats(c) { lsSet(KEYS.chats, c); }
+function chatKey(adId, u1, u2) { return adId + '::' + [u1, u2].sort().join('::'); }
+function getChat(adId, a, b) { return loadChats()[chatKey(adId, a, b)] || []; }
+function addMsg(adId, from, to, text) {
+  const chats = loadChats();
+  const k = chatKey(adId, from, to);
+  if (!chats[k]) chats[k] = [];
+  chats[k].push({ from, text, ts: Date.now(), read: false });
+  saveChats(chats);
+}
+function markChatRead(adId, me, other) {
+  const chats = loadChats();
+  const k = chatKey(adId, me, other);
+  if (!chats[k]) return;
+  chats[k].forEach(m => { if (m.from !== me) m.read = true; });
+  saveChats(chats);
+  renderNav();
+}
+function unreadCount(me) {
+  if (!me) return 0;
+  let n = 0;
+  const chats = loadChats();
+  for (const k in chats) {
+    chats[k].forEach(m => {
+      if (m.from !== me.id && !m.read) n++;
+    });
+  }
+  return n;
+}
+
+/* =====================================================================
+   5. СОСТОЯНИЕ
+   ===================================================================== */
+let ads = loadAds();
+let activeCat = 'Все';
+let searchQuery = '';
+let currentSort = localStorage.getItem(KEYS.sort) || 'new';
+let page = 1;
+let filters = { priceMin:null, priceMax:null, city:'', onlyPhoto:false };
+let nextId = ads.reduce((m,a)=>Math.max(m,a.id),0) + 1;
+let currentPhotoData = null;
+let editingId = null;
+let view = 'home'; // home | favs | profile | chat
+
+/* =====================================================================
+   6. UI: NAV / USER
+   ===================================================================== */
+function renderNav() {
+  const me = currentUser();
+  const box = document.getElementById('navIcons');
+  if (!me) { box.innerHTML = ''; return; }
+  const unread = unreadCount(me);
+  box.innerHTML = `
+    <button class="nav-btn ${view==='favs'?'active':''}" onclick="goFavs()">❤️ Избранное</button>
+    <button class="nav-btn ${view==='profile'?'active':''}" onclick="goProfile()">
+      👤 Профиль
+    </button>
+    ${unread ? `<button class="nav-btn" onclick="goChats()">💬 Сообщения<span class="badge-count">${unread}</span></button>` : ''}
+  `;
+}
+function renderUserArea() {
+  const box = document.getElementById('userArea');
+  const u = currentUser();
+  if (u) {
+    const b = u.twoFA ? '<span class="badge-2fa">2FA</span>' : '<span class="badge-2fa off">без 2FA</span>';
+    box.innerHTML = `
+      <span class="user-name" onclick="goProfile()">👤 ${escapeHtml(u.name)}${b}</span>
+      <button class="btn-logout" onclick="logout()">Выйти</button>
+    `;
+  } else {
+    box.innerHTML = `<button class="btn-auth" onclick="openAuth('login')">Войти</button>`;
+  }
+}
+function logout() {
+  clearSession(); view = 'home';
+  renderNav(); renderUserArea(); render(); showToast('Вы вышли');
+}
+function goHome() {
+  view = 'home';
+  document.getElementById('mainView').style.display = '';
+  document.getElementById('altView').style.display = 'none';
+  renderNav(); render();
+}
+function goFavs() {
+  view = 'favs';
+  document.getElementById('mainView').style.display = 'none';
+  document.getElementById('altView').style.display = '';
+  renderNav(); renderFavsView();
+}
+function goProfile() {
+  if (!currentUser()) { openAuth('login'); return; }
+  view = 'profile';
+  renderNav(); renderProfileModal();
+}
+function goChats() {
+  view = 'chat';
+  renderNav(); openChatsList();
+}
+
+/* =====================================================================
+   7. РЕНДЕР КАТЕГОРИЙ / КАРТОЧЕК / ПАГИНАЦИИ
+   ===================================================================== */
+function renderCategories() {
+  document.getElementById('categories').innerHTML = categories.map(c =>
+    `<button class="cat-btn ${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</button>`
+  ).join('');
+}
+function setCat(c) { activeCat = c; page = 1; renderCategories(); render(); }
+function setSort(v) { currentSort = v; localStorage.setItem(KEYS.sort, v); render(); }
+
+function toggleFilters() {
+  const p = document.getElementById('filtersPanel');
+  p.classList.toggle('open');
+  const hasFilters = !!(filters.priceMin || filters.priceMax || filters.city || filters.onlyPhoto);
+  document.getElementById('btnFilter').classList.toggle('has-filters', hasFilters);
+}
+function applyFilters() {
+  filters = {
+    priceMin: parseInt(document.getElementById('fPriceMin').value) || null,
+    priceMax: parseInt(document.getElementById('fPriceMax').value) || null,
+    city: document.getElementById('fCity').value.trim().toLowerCase(),
+    onlyPhoto: document.getElementById('fOnlyPhoto').checked
+  };
+  page = 1;
+  render();
+  showToast('Фильтры применены');
+}
+function resetFilters() {
+  filters = { priceMin:null, priceMax:null, city:'', onlyPhoto:false };
+  document.getElementById('fPriceMin').value = '';
+  document.getElementById('fPriceMax').value = '';
+  document.getElementById('fCity').value = '';
+  document.getElementById('fOnlyPhoto').checked = false;
+  page = 1;
+  render();
+}
+
+function sortAds(list) {
+  const a = [...list];
+  switch (currentSort) {
+    case 'old': return a.sort((x,y)=>x.id-y.id);
+    case 'priceAsc': return a.sort((x,y)=>x.price-y.price);
+    case 'priceDesc': return a.sort((x,y)=>y.price-x.price);
+    default: return a.sort((x,y)=>(y.createdAt||y.id)-(x.createdAt||x.id));
+  }
+}
+
+function getFilteredAds() {
+  const q = searchQuery.toLowerCase().trim();
+  return ads.filter(a => {
+    if (a.status !== 'active') return false;
+    if (activeCat !== 'Все' && a.cat !== activeCat) return false;
+    if (q && !(a.title.toLowerCase().includes(q) || (a.desc||'').toLowerCase().includes(q) || a.city.toLowerCase().includes(q))) return false;
+    if (filters.priceMin != null && a.price < filters.priceMin) return false;
+    if (filters.priceMax != null && a.price > filters.priceMax) return false;
+    if (filters.city && !a.city.toLowerCase().includes(filters.city)) return false;
+    if (filters.onlyPhoto && !a.photo) return false;
+    return true;
+  });
+}
+
+function render() {
+  if (view !== 'home') return;
+  const grid = document.getElementById('grid');
+  const filtered = sortAds(getFilteredAds());
+  const total = filtered.length;
+  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+  if (page > pages) page = pages;
+  const slice = filtered.slice((page-1)*PER_PAGE, page*PER_PAGE);
+
+  document.getElementById('resultsInfo').textContent =
+    total ? `Найдено: ${total} · Страница ${page} из ${pages}` : '';
+
+  const hasFilters = !!(filters.priceMin || filters.priceMax || filters.city || filters.onlyPhoto);
+  document.getElementById('btnFilter').classList.toggle('has-filters', hasFilters);
+
+  if (!slice.length) {
+    grid.innerHTML = `<div class="empty">😕 Ничего не найдено.<br>Попробуйте изменить запрос, категорию или фильтры.</div>`;
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+
+  const me = currentUser();
+  grid.innerHTML = slice.map(a => {
+    const media = a.photo
+      ? `<img src="${a.photo}" alt="" loading="lazy">`
+      : (emojiByCat[a.cat] || '📦');
+    const fav = isFav(a.id);
+    const mine = me && a.ownerId === me.id;
+    const soldOverlay = a.status === 'sold' ? '<div class="sold-tag">ПРОДАНО</div>' : '';
+    const editBtn = mine ? `<button class="icon-btn" title="Редактировать" onclick="event.stopPropagation(); openAdModal(${a.id})">✎</button>` : '';
+    const delBtn = mine ? `<button class="icon-btn delete" title="Удалить" onclick="event.stopPropagation(); removeAd(${a.id})">✕</button>` : '';
+    return `
+      <div class="card ${a.status==='sold'?'sold':''}" onclick="openViewAd(${a.id})">
+        <div class="card-actions">
+          <button class="icon-btn ${fav?'fav-active':''}" title="В избранное" onclick="event.stopPropagation(); toggleFav(${a.id})">${fav?'❤️':'🤍'}</button>
+          ${editBtn}${delBtn}
+        </div>
+        <div class="card-img">${media}${soldOverlay}</div>
+        <div class="card-body">
+          <div class="card-price">${formatPrice(a.price)}</div>
+          <div class="card-title">${escapeHtml(a.title)}</div>
+          <div class="card-location">${escapeHtml(a.city)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Пагинация
+  const pag = document.getElementById('pagination');
+  if (pages <= 1) { pag.innerHTML = ''; return; }
+  let html = `<button class="page-btn" ${page===1?'disabled':''} onclick="setPage(${page-1})">← Назад</button>`;
+  for (let i = 1; i <= pages; i++) {
+    if (i === 1 || i === pages || Math.abs(i - page) <= 1) {
+      html += `<button class="page-btn ${i===page?'active':''}" onclick="setPage(${i})">${i}</button>`;
+    } else if (Math.abs(i - page) === 2) {
+      html += `<span style="color:#999">…</span>`;
+    }
+  }
+  html += `<button class="page-btn" ${page===pages?'disabled':''} onclick="setPage(${page+1})">Вперёд →</button>`;
+  pag.innerHTML = html;
+}
+function setPage(p) { page = p; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+function applySearch() { searchQuery = document.getElementById('searchInput').value; page = 1; render(); }
+document.getElementById('searchInput').addEventListener('keydown', e => { if (e.key==='Enter') applySearch(); });
+
+/* =====================================================================
+   8. ИЗБРАННОЕ
+   ===================================================================== */
+function renderFavsView() {
+  const box = document.getElementById('altView');
+  const me = currentUser();
+  if (!me) {
+    box.innerHTML = `<div class="empty">Войдите, чтобы видеть избранное.<br><br><button class="btn-auth" onclick="openAuth('login')">Войти</button></div>`;
+    return;
+  }
+  const favIds = loadFavs();
+  const items = ads.filter(a => favIds.includes(a.id));
+  if (!items.length) {
+    box.innerHTML = `<h2 style="margin-bottom:16px">❤️ Избранное</h2><div class="empty">Пока пусто. Нажмите сердечко на объявлении, чтобы сохранить его.</div>`;
+    return;
+  }
+  box.innerHTML = `
+    <h2 style="margin-bottom:16px">❤️ Избранное (${items.length})</h2>
+    <div class="grid">${items.map(a => `
+      <div class="card" onclick="openViewAd(${a.id})">
+        <div class="card-actions">
+          <button class="icon-btn fav-active" onclick="event.stopPropagation(); toggleFav(${a.id})">❤️</button>
+        </div>
+        <div class="card-img">${a.photo?`<img src="${a.photo}" alt="">`:(emojiByCat[a.cat]||'📦')}</div>
+        <div class="card-body">
+          <div class="card-price">${formatPrice(a.price)}</div>
+          <div class="card-title">${escapeHtml(a.title)}</div>
+          <div class="card-location">${escapeHtml(a.city)}</div>
+        </div>
+      </div>`).join('')}
+    </div>
+  `;
+}
+
+/* =====================================================================
+   9. ПРОСМОТР / УДАЛЕНИЕ
+   ===================================================================== */
+function openViewAd(id) {
+  const a = ads.find(x => x.id === id);
+  if (!a) return;
+  const me = currentUser();
+  const mine = me && a.ownerId === me.id;
+  const fav = isFav(a.id);
+
+  let photoHtml = a.photo
+    ? `<div style="margin-bottom:12px;border-radius:10px;overflow:hidden"><img src="${a.photo}" style="width:100%;display:block" alt=""></div>`
+    : '';
+
+  const actions = [];
+  if (!mine && a.ownerId) {
+    actions.push(`<button class="btn-save" onclick="openChat(${a.id})">💬 Написать продавцу</button>`);
+  }
+  if (mine) {
+    actions.push(`<button class="btn-edit" onclick="closeAllModals(); openAdModal(${a.id})">Редактировать</button>`);
+    if (a.status === 'active') {
+      actions.push(`<button class="btn-save" onclick="markSold(${a.id})">Отметить проданным</button>`);
+    }
+  }
+  actions.push(`<button class="btn-cancel" onclick="closeAllModals()">Закрыть</button>`);
+
+  document.getElementById('viewModal').innerHTML = `
+    ${photoHtml}
+    <h2 style="margin-top:0">${escapeHtml(a.title)}</h2>
+    <div style="font-size:24px;font-weight:700;margin-bottom:10px">${formatPrice(a.price)}</div>
+    <div style="font-size:14px;color:#666;margin-bottom:6px">📂 ${a.cat}</div>
+    <div style="font-size:14px;color:#666;margin-bottom:6px">📍 ${escapeHtml(a.city)}</div>
+    <div style="font-size:12px;color:#999;margin-bottom:14px">Опубликовано: ${fmtTime(a.createdAt||Date.now())}</div>
+    <div style="font-size:14px;line-height:1.5;color:#333;margin-bottom:10px">${escapeHtml(a.desc||'Описание не указано.')}</div>
+    <div style="margin-bottom:10px">
+      <button class="icon-btn ${fav?'fav-active':''}" style="width:auto;padding:0 12px;border-radius:20px;height:34px;display:inline-flex;gap:6px" onclick="toggleFav(${a.id});openViewAd(${a.id})">${fav?'❤️ В избранном':'🤍 В избранное'}</button>
+    </div>
+    <div class="modal-actions" style="flex-wrap:wrap">${actions.join('')}</div>
+  `;
+  document.getElementById('viewOverlay').classList.add('open');
+}
+
+function markSold(id) {
+  const me = currentUser();
+  if (!me) return;
+  ads = ads.map(a => a.id === id && a.ownerId === me.id ? { ...a, status: 'sold' } : a);
+  saveAds(ads);
+  closeAllModals();
+  render();
+  showToast('Отмечено как проданное ✅');
+}
+
+function removeAd(id) {
+  const me = currentUser();
+  if (!me) { openAuth('login'); return; }
+  const a = ads.find(x => x.id === id);
+  if (!a || a.ownerId !== me.id) { showToast('Это не ваше объявление'); return; }
+  if (!confirm(`Удалить «${a.title}»?`)) return;
+  ads = ads.filter(x => x.id !== id);
+  saveAds(ads);
+  closeAllModals();
+  render();
+  if (view === 'profile') renderProfileModal();
+  showToast('Удалено 🗑️');
+}
+
+/* =====================================================================
+   10. МОДАЛКА ОБЪЯВЛЕНИЯ
+   ===================================================================== */
+function openAdModal(id = null) {
+  const me = currentUser();
+  if (!me) { openAuth('login'); return; }
+  editingId = id;
+  const isEdit = id !== null;
+  const a = isEdit ? ads.find(x => x.id === id) : null;
+  if (isEdit && (!a || a.ownerId !== me.id)) { showToast('Нет доступа'); return; }
+
+  const selOptions = categories.filter(c => c !== 'Все').map(c =>
+    `<option value="${c}">${c}</option>`).join('');
+
+  document.getElementById('adModal').innerHTML = `
+    <h2>${isEdit ? 'Редактировать объявление' : 'Новое объявление'}</h2>
+    <label>Фото</label>
+    <div class="photo-upload">
+      <div class="photo-drop" id="photoDrop">📷 Нажмите или перетащите фото<input type="file" id="inPhoto" accept="image/*"></div>
+      <div class="photo-preview" id="photoPreview">
+        <img id="previewImg" alt="">
+        <button class="photo-remove" type="button" onclick="clearPhoto()">✕</button>
+      </div>
+      <div class="photo-hint">JPG/PNG/WebP до ${MAX_FILE_MB} МБ, сжимается до ~800px</div>
+    </div>
+    <label>Название</label>
+    <input type="text" id="inTitle" placeholder="Например, iPhone 13 128GB">
+    <label>Цена, ₽</label>
+    <input type="number" id="inPrice" min="0" placeholder="45000">
+    <label>Категория</label>
+    <select id="inCat">${selOptions}</select>
+    <label>Город</label>
+    <input type="text" id="inCity" placeholder="Москва">
+    <label>Описание</label>
+    <textarea id="inDesc" placeholder="Состояние, детали..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAllModals()">Отмена</button>
+      <button class="btn-save" onclick="submitAd()">${isEdit?'Сохранить':'Опубликовать'}</button>
+    </div>
+  `;
+  document.getElementById('adOverlay').classList.add('open');
+
+  // заполняем
+  document.getElementById('inTitle').value = a ? a.title : '';
+  document.getElementById('inPrice').value = a ? a.price : '';
+  document.getElementById('inCat').value = a ? a.cat : categories[1];
+  document.getElementById('inCity').value = a ? a.city : '';
+  document.getElementById('inDesc').value = a ? (a.desc||'') : '';
+  currentPhotoData = a ? a.photo : null;
+  if (currentPhotoData) {
+    document.getElementById('previewImg').src = currentPhotoData;
+    document.getElementById('photoPreview').classList.add('visible');
+    document.getElementById('photoDrop').style.display = 'none';
+  } else {
+    document.getElementById('photoPreview').classList.remove('visible');
+    document.getElementById('photoDrop').style.display = '';
+  }
+
+  // слушатели фото
+  const fIn = document.getElementById('inPhoto');
+  const dz = document.getElementById('photoDrop');
+  dz.addEventListener('click', () => fIn.click());
+  ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
+  ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
+  dz.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) handleFile(f); });
+  fIn.addEventListener('change', e => { const f = e.target.files[0]; if (f) handleFile(f); });
+}
+
+function handleFile(file) {
+  if (!file.type.startsWith('image/')) { showToast('Не изображение'); return; }
+  if (file.size > MAX_FILE_MB*1024*1024) { showToast(`Файл > ${MAX_FILE_MB} МБ`); return; }
+  const r = new FileReader();
+  r.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const d = compressImage(img);
+      if (!d) { showToast('Ошибка обработки'); return; }
+      currentPhotoData = d;
+      document.getElementById('previewImg').src = d;
+      document.getElementById('photoPreview').classList.add('visible');
+      document.getElementById('photoDrop').style.display = 'none';
+    };
+    img.onerror = () => showToast('Битый файл');
+    img.src = ev.target.result;
+  };
+  r.readAsDataURL(file);
+}
+function compressImage(img) {
+  let {width: w, height: h} = img;
+  if (w > h && w > MAX_IMG) { h = Math.round(h*MAX_IMG/w); w = MAX_IMG; }
+  else if (h >= w && h > MAX_IMG) { w = Math.round(w*MAX_IMG/h); h = MAX_IMG; }
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,w,h);
+  ctx.drawImage(img,0,0,w,h);
+  try { return c.toDataURL('image/jpeg', JPEG_Q); } catch { return null; }
+}
+function clearPhoto() {
+  currentPhotoData = null;
+  const inp = document.getElementById('inPhoto'); if (inp) inp.value = '';
+  const pi = document.getElementById('previewImg'); if (pi) pi.removeAttribute('src');
+  document.getElementById('photoPreview')?.classList.remove('visible');
+  const pd = document.getElementById('photoDrop'); if (pd) pd.style.display = '';
+}
+
+function submitAd() {
+  const me = currentUser();
+  if (!me) { openAuth('login'); return; }
+  const title = document.getElementById('inTitle').value.trim();
+  const price = parseInt(document.getElementById('inPrice').value, 10);
+  const cat = document.getElementById('inCat').value;
+  const city = document.getElementById('inCity').value.trim() || 'Не указан';
+  const desc = document.getElementById('inDesc').value.trim();
+  if (!title) { showToast('Введите название'); return; }
+  if (!price || price <= 0) { showToast('Введите цену'); return; }
+
+  const prev = ads;
+  if (editingId === null) {
+    ads = [{ id: nextId++, title, price, cat, city, desc, photo: currentPhotoData, ownerId: me.id, status: 'active', createdAt: Date.now() }, ...ads];
+  } else {
+    const old = ads.find(a => a.id === editingId);
+    if (!old || old.ownerId !== me.id) { showToast('Нет доступа'); return; }
+    ads = ads.map(a => a.id === editingId ? { ...a, title, price, cat, city, desc, photo: currentPhotoData } : a);
+  }
+  if (!saveAds(ads)) { ads = prev; if (editingId === null) nextId--; return; }
+  const wasEdit = editingId !== null;
+  closeAllModals(); render();
+  if (view === 'profile') renderProfileModal();
+  showToast(wasEdit ? 'Обновлено ✏️' : 'Опубликовано ✅');
+}
+
+/* =====================================================================
+   11. АУТЕНТИФИКАЦИЯ
+   ===================================================================== */
+let authState = { mode: 'login' };
+function openAuth(mode = 'login') {
+  authState = { mode };
+  document.getElementById('authOverlay').classList.add('open');
+  renderAuth();
+}
+function closeAllModals() {
+  document.querySelectorAll('.modal-overlay.open').forEach(el => el.classList.remove('open'));
+}
+function renderAuth() {
+  const box = document.getElementById('authModal');
+  if (authState.mode === 'login') box.innerHTML = htmlLogin();
+  else if (authState.mode === 'register') box.innerHTML = htmlRegister();
+  else if (authState.mode === 'setup2fa') box.innerHTML = htmlSetup2FA();
+  else if (authState.mode === 'totp') box.innerHTML = htmlTOTP();
+  setTimeout(() => { const f = box.querySelector('input'); if (f) f.focus(); }, 50);
+  if (authState.mode === 'setup2fa') renderCodeInputs('setupCodeInputs');
+  if (authState.mode === 'totp') renderCodeInputs('loginCodeInputs');
+}
+function switchAuthMode(m) { authState.mode = m; renderAuth(); }
+
+function htmlLogin() {
+  return `
+    <h2>Вход</h2>
+    <div class="auth-tabs">
+      <button class="auth-tab active">Вход</button>
+      <button class="auth-tab" onclick="switchAuthMode('register')">Регистрация</button>
+    </div>
+    <label>Логин или email</label>
+    <input type="text" id="loginIdent" autocomplete="username">
+    <label>Пароль</label>
+    <input type="password" id="loginPass" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <div class="auth-error" id="authError"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAllModals()">Отмена</button>
+      <button class="btn-save" onclick="doLogin()">Войти</button>
+    </div>
+  `;
+}
+async function doLogin() {
+  const ident = document.getElementById('loginIdent').value.trim().toLowerCase();
+  const pass = document.getElementById('loginPass').value;
+  const err = document.getElementById('authError'); err.textContent = '';
+  if (!ident || !pass) { err.textContent = 'Заполните оба поля'; return; }
+  const u = findUser(ident);
+  if (!u) { err.textContent = 'Пользователь не найден'; return; }
+  const h = await hashPassword(pass, u.salt);
+  if (h !== u.passwordHash) { err.textContent = 'Неверный пароль'; return; }
+  if (u.twoFA && u.totpSecret) {
+    authState.pendingUserId = u.id;
+    authState.mode = 'totp';
+    renderAuth();
+    return;
+  }
+  finishLogin(u);
+}
+function finishLogin(u) {
+  setSession({ userId: u.id, loginAt: Date.now() });
+  closeAllModals();
+  renderNav(); renderUserArea(); render();
+  showToast(`Добро пожаловать, ${u.name}!`);
+}
+
+function htmlRegister() {
+  return `
+    <h2>Регистрация</h2>
+    <div class="auth-tabs">
+      <button class="auth-tab" onclick="switchAuthMode('login')">Вход</button>
+      <button class="auth-tab active">Регистрация</button>
+    </div>
+    <label>Имя</label>
+    <input type="text" id="regName" placeholder="Как вас зовут">
+    <label>Логин</label>
+    <input type="text" id="regLogin" placeholder="латиница, 3–20" autocomplete="username">
+    <label>Email (необязательно)</label>
+    <input type="email" id="regEmail">
+    <label>Пароль</label>
+    <input type="password" id="regPass" autocomplete="new-password">
+    <label>Повторите пароль</label>
+    <input type="password" id="regPass2" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()">
+    <div class="auth-error" id="authError"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="switchAuthMode('login')">Назад</button>
+      <button class="btn-save" onclick="doRegister()">Создать</button>
+    </div>
+  `;
+}
+async function doRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const login = document.getElementById('regLogin').value.trim().toLowerCase();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const p1 = document.getElementById('regPass').value;
+  const p2 = document.getElementById('regPass2').value;
+  const err = document.getElementById('authError'); err.textContent = '';
+  if (!name) { err.textContent = 'Введите имя'; return; }
+  if (!/^[a-z0-9_]{3,20}$/.test(login)) { err.textContent = 'Логин: 3–20, латиница/цифры/_'; return; }
+  if (findUser(login)) { err.textContent = 'Логин занят'; return; }
+  if (email && findUser(email)) { err.textContent = 'Email уже используется'; return; }
+  if (p1.length < 6) { err.textContent = 'Пароль ≥ 6 символов'; return; }
+  if (p1 !== p2) { err.textContent = 'Пароли не совпадают'; return; }
+  const salt = genSalt();
+  const passwordHash = await hashPassword(p1, salt);
+  const users = loadUsers();
+  const id = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+  users.push({ id, name, login, email: email||null, salt, passwordHash, twoFA: false, totpSecret: null, createdAt: Date.now() });
+  if (!saveUsers(users)) { err.textContent = 'Ошибка сохранения'; return; }
+  authState.pendingUserId = id;
+  authState.setupSecret = generateSecret();
+  authState.mode = 'setup2fa';
+  renderAuth();
+}
+
+function htmlSetup2FA() {
+  return `
+    <h2>Двухфакторная защита</h2>
+    <p style="font-size:14px;color:#555;margin-bottom:10px">
+      Отсканируйте «QR» в приложении-аутентификаторе (Google Authenticator, Authy, 1Password) или введите ключ вручную.
+    </p>
+    <div style="text-align:center;font-size:56px;margin:10px 0">🔐</div>
+    <div style="font-size:13px;color:#777;text-align:center">Ключ для ручного ввода:</div>
+    <div class="secret-box" id="secretBox">${authState.setupSecret}</div>
+    <label>Введите 6-значный код</label>
+    <div class="code-inputs" id="setupCodeInputs"></div>
+    <div class="auth-error" id="authError"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="skipSetup2FA()">Пропустить</button>
+      <button class="btn-save" onclick="confirmSetup2FA()">Включить</button>
+    </div>
+  `;
+}
+async function confirmSetup2FA() {
+  const code = getCode('setupCodeInputs');
+  const err = document.getElementById('authError'); err.textContent = '';
+  if (code.length !== CODE_LEN) { err.textContent = 'Введите 6 цифр'; return; }
+  if (!await verifyTotp(authState.setupSecret, code)) { err.textContent = 'Неверный код. Проверьте время на телефоне.'; return; }
+  const users = loadUsers();
+  const u = users.find(x => x.id === authState.pendingUserId);
+  if (!u) { err.textContent = 'Пользователь не найден'; return; }
+  u.twoFA = true; u.totpSecret = authState.setupSecret;
+  saveUsers(users);
+  finishLogin(u);
+  showToast('2FA включена ✅');
+}
+function skipSetup2FA() {
+  const u = loadUsers().find(x => x.id === authState.pendingUserId);
+  if (!u) { closeAllModals(); return; }
+  finishLogin(u);
+  showToast('2FA не включена');
+}
+
+function htmlTOTP() {
+  return `
+    <h2>Двухфакторная проверка</h2>
+    <p style="font-size:14px;color:#555;margin-bottom:8px">Введите 6-значный код из приложения.</p>
+    <div class="code-inputs" id="loginCodeInputs"></div>
+    <div class="auth-error" id="authError"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="cancelTOTP()">Отмена</button>
+      <button class="btn-save" onclick="confirmTOTP()">Подтвердить</button>
+    </div>
+  `;
+}
+async function confirmTOTP() {
+  const code = getCode('loginCodeInputs');
+  const err = document.getElementById('authError'); err.textContent = '';
+  if (code.length !== CODE_LEN) { err.textContent = 'Введите 6 цифр'; return; }
+  const u = loadUsers().find(x => x.id === authState.pendingUserId);
+  if (!u) { err.textContent = 'Пользователь не найден'; return; }
+  if (!await verifyTotp(u.totpSecret, code)) { err.textContent = 'Неверный код'; return; }
+  finishLogin(u);
+}
+function cancelTOTP() { authState.mode = 'login'; renderAuth(); }
+
+function renderCodeInputs(id) {
+  const box = document.getElementById(id);
+  if (!box) return;
+  box.innerHTML = Array.from({length: CODE_LEN}, (_, i) =>
+    `<input type="text" inputmode="numeric" maxlength="1" data-idx="${i}">`).join('');
+  const inputs = [...box.querySelectorAll('input')];
+  inputs.forEach((inp, i) => {
+    inp.addEventListener('input', e => {
+      e.target.value = e.target.value.replace(/\D/g,'').slice(-1);
+      if (e.target.value && i < inputs.length-1) inputs[i+1].focus();
+    });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !e.target.value && i > 0) inputs[i-1].focus();
+      if (e.key === 'ArrowLeft' && i > 0) inputs[i-1].focus();
+      if (e.key === 'ArrowRight' && i < inputs.length-1) inputs[i+1].focus();
+    });
+    inp.addEventListener('paste', e => {
+      e.preventDefault();
+      const t = (e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'');
+      if (!t) return;
+      for (let j=0;j<inputs.length;j++) inputs[j].value = t[j] || '';
+      const l = Math.min(t.length, inputs.length) - 1;
+      if (l >= 0) inputs[l].focus();
+    });
+  });
+  if (inputs[0]) inputs[0].focus();
+}
+function getCode(id) {
+  const box = document.getElementById(id);
+  if (!box) return '';
+  return [...box.querySelectorAll('input')].map(i => i.value||'').join('');
+}
+
+/* =====================================================================
+   12. ЧАТ
+   ===================================================================== */
+function openChat(adId) {
+  const me = currentUser();
+  if (!me) { openAuth('login'); return; }
+  const ad = ads.find(a => a.id === adId);
+  if (!ad || !ad.ownerId) { showToast('У объявления нет владельца'); return; }
+  if (ad.ownerId === me.id) { showToast('Это ваше объявление'); return; }
+  markChatRead(adId, me.id, ad.ownerId);
+  renderChat(adId);
+  document.getElementById('chatOverlay').classList.add('open');
+}
+function renderChat(adId) {
+  const me = currentUser();
+  const ad = ads.find(a => a.id === adId);
+  const other = ad.ownerId;
+  const msgs = getChat(adId, me.id, other);
+  const otherUser = loadUsers().find(x => x.id === other);
+  const body = msgs.length ? msgs.map(m => `
+    <div class="msg ${m.from===me.id?'me':'them'}">
+      ${escapeHtml(m.text)}
+      <div class="msg-time">${fmtTime(m.ts)}</div>
+    </div>`).join('') : `<div style="text-align:center;color:#999;padding:20px">Начните диалог — напишите первым 👋</div>`;
+
+  document.getElementById('chatModal').innerHTML = `
+    <h2>💬 ${escapeHtml(ad.title)}</h2>
+    <div style="font-size:13px;color:#666;margin-bottom:10px">Продавец: ${escapeHtml(otherUser?otherUser.name:'—')}</div>
+    <div class="chat-wrap">
+      <div class="chat-messages" id="chatMessages">${body}</div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Ваше сообщение..." onkeydown="if(event.key==='Enter')sendMsg(${adId})">
+        <button onclick="sendMsg(${adId})">Отправить</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAllModals()">Закрыть</button>
+    </div>
+  `;
+  setTimeout(() => {
+    const c = document.getElementById('chatMessages');
+    if (c) c.scrollTop = c.scrollHeight;
+  }, 10);
+}
+function sendMsg(adId) {
+  const inp = document.getElementById('chatInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  const me = currentUser();
+  const ad = ads.find(a => a.id === adId);
+  addMsg(adId, me.id, ad.ownerId, text);
+  renderChat(adId);
+}
+
+function openChatsList() {
+  const me = currentUser();
+  if (!me) { openAuth('login'); return; }
+  const chats = loadChats();
+  const myChats = [];
+  for (const k in chats) {
+    const msgs = chats[k];
+    if (!msgs.length) continue;
+    const [adId, u1, u2] = k.split('::');
+    if (u1 !== me.id && u2 !== me.id) continue;
+    const other = u1 === me.id ? u2 : u1;
+    const ad = ads.find(a => a.id === parseInt(adId));
+    if (!ad) continue;
+    const last = msgs[msgs.length-1];
+    const unread = msgs.filter(m => m.from !== me.id && !m.read).length;
+    myChats.push({ adId: parseInt(adId), other, last, unread, adTitle: ad.title });
+  }
+  myChats.sort((a,b) => b.last.ts - a.last.ts);
+
+  const body = myChats.length ? myChats.map(c => `
+    <div class="profile-item" style="cursor:pointer" onclick="closeAllModals(); openChat(${c.adId})">
+      <div class="thumb">💬</div>
+      <div class="profile-item-main">
+        <div class="profile-item-title">${escapeHtml(c.adTitle)}</div>
+        <div class="profile-item-sub">${escapeHtml(c.last.text.slice(0,60))}${c.last.text.length>60?'…':''}</div>
+      </div>
+      ${c.unread ? `<span style="background:#d33;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px">${c.unread}</span>` : ''}
+    </div>`).join('') : `<div class="empty">Пока нет сообщений. Напишите продавцу из объявления.</div>`;
+
+  document.getElementById('chatModal').innerHTML = `
+    <h2>💬 Мои сообщения</h2>
+    <div class="profile-list">${body}</div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAllModals()">Закрыть</button>
+    </div>
+  `;
+  document.getElementById('chatOverlay').classList.add('open');
+}
+
+/* =====================================================================
+   13. ПРОФИЛЬ
+   ===================================================================== */
+let profileTab = 'my';
+function renderProfileModal() {
+  const me = currentUser();
+  if (!me) { openAuth('login'); return; }
+  const badge = me.twoFA ? '<span class="badge-2fa">2FA</span>' : '<span class="badge-2fa off">без 2FA</span>';
+  const tabs = `
+    <div class="profile-tabs">
+      <button class="profile-tab ${profileTab==='my'?'active':''}" onclick="setProfileTab('my')">Мои объявления</button>
+      <button class="profile-tab ${profileTab==='sold'?'active':''}" onclick="setProfileTab('sold')">Проданные</button>
+      <button class="profile-tab ${profileTab==='settings'?'active':''}" onclick="setProfileTab('settings')">Настройки</button>
+    </div>
+  `;
+  let body = '';
+  if (profileTab === 'my' || profileTab === 'sold') {
+    const status = profileTab === 'my' ? 'active' : 'sold';
+    const items = ads.filter(a => a.ownerId === me.id && a.status === status);
+    body = items.length ? `<div class="profile-list">${items.map(a => `
+      <div class="profile-item">
+        ${a.photo?`<img src="${a.photo}" alt="">`:`<div class="thumb">${emojiByCat[a.cat]||'📦'}</div>`}
+        <div class="profile-item-main">
+          <div class="profile-item-title">${escapeHtml(a.title)}</div>
+          <div class="profile-item-sub">${formatPrice(a.price)} · ${escapeHtml(a.city)}</div>
+        </div>
+        <div class="profile-item-actions">
+          <button class="mini-btn open" onclick="closeAllModals(); openViewAd(${a.id})">Открыть</button>
+          <button class="mini-btn edit" onclick="closeAllModals(); openAdModal(${a.id})">✎</button>
+          ${a.status==='active'?`<button class="mini-btn mark" onclick="markSold(${a.id})" title="Отметить проданным">✓</button>`:''}
+          <button class="mini-btn del" onclick="removeAd(${a.id})">✕</button>
+        </div>
+      </div>`).join('')}</div>`
+      : `<div class="empty">${profileTab==='my'?'Нет активных объявлений':'Нет проданных'}</div>`;
+  } else {
+    body = `
+      <div class="settings-row">
+        <h3>Профиль</h3>
+        <p>Имя: <b>${escapeHtml(me.name)}</b> · логин: ${escapeHtml(me.login)} ${badge}</p>
+        <button class="mini-btn edit" onclick="openEditName()">Изменить имя</button>
+      </div>
+      <div class="settings-row">
+        <h3>Смена пароля</h3>
+        <p>Пароль: ••••••••</p>
+        <button class="mini-btn edit" onclick="openChangePass()">Изменить пароль</button>
+      </div>
+      <div class="settings-row">
+        <h3>Двухфакторная защита</h3>
+        <p>${me.twoFA ? 'Включена — при входе запрашивается код из приложения.' : 'Не включена — рекомендуем включить.'}</p>
+        <button class="mini-btn ${me.twoFA?'del':'mark'}" onclick="${me.twoFA?'disable2FA()':'enable2FA()'}">${me.twoFA?'Отключить 2FA':'Включить 2FA'}</button>
+      </div>
+      <div class="settings-row">
+        <h3>Выход</h3>
+        <button class="mini-btn del" onclick="logout(); closeAllModals()">Выйти из аккаунта</button>
+      </div>
+    `;
+  }
+
+  document.getElementById('profileModal').innerHTML = `
+    <h2>👤 ${escapeHtml(me.name)}</h2>
+    ${tabs}
+    ${body}
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAllModals()">Закрыть</button>
+    </div>
+  `;
+  document.getElementById('profileOverlay').classList.add('open');
+}
+function setProfileTab(t) { profileTab = t; renderProfileModal(); }
+
+function openEditName() {
+  const me = currentUser();
+  const newName = prompt('Новое имя:', me.name);
+  if (!newName || !newName.trim()) return;
+  const users = loadUsers();
+  const u = users.find(x => x.id === me.id);
+  u.name = newName.trim();
+  saveUsers(users);
+  renderUserArea(); renderProfileModal();
+  showToast('Имя изменено');
+}
+
+async function openChangePass() {
+  const me = currentUser();
+  const oldP = prompt('Текущий пароль:');
+  if (!oldP) return;
+  const h = await hashPassword(oldP, me.salt);
+  if (h !== me.passwordHash) { showToast('Неверный пароль'); return; }
+  const newP = prompt('Новый пароль (≥ 6 символов):');
+  if (!newP || newP.length < 6) { showToast('Слишком короткий'); return; }
+  const salt = genSalt();
+  const newHash = await hashPassword(newP, salt);
+  const users = loadUsers();
+  const u = users.find(x => x.id === me.id);
+  u.salt = salt; u.passwordHash = newHash;
+  saveUsers(users);
+  showToast('Пароль обновлён ✅');
+}
+
+function enable2FA() {
+  authState.pendingUserId = currentUser().id;
+  authState.setupSecret = generateSecret();
+  authState.mode = 'setup2fa';
+  authState.fromProfile = true;
+  closeAllModals();
+  document.getElementById('authOverlay').classList.add('open');
+  renderAuth();
+}
+function disable2FA() {
+  if (!confirm('Отключить 2FA? Это снизит защиту.')) return;
+  const me = currentUser();
+  const users = loadUsers();
+  const u = users.find(x => x.id === me.id);
+  u.twoFA = false; u.totpSecret = null;
+  saveUsers(users);
+  renderUserArea(); renderProfileModal();
+  showToast('2FA отключена');
+}
+
+/* =====================================================================
+   14. TOAST / ESC / СТАРТ
+   ===================================================================== */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeAllModals();
+});
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) closeAllModals(); });
+});
+
+renderCategories();
+renderNav();
+renderUserArea();
+render();
+</script>
+
+</body>
+</html>
